@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>How to Build an AI Search System with Hybrid Search — Shivam Thakur</title>
+    <meta name="description" content="Build an AI search system with Postgres and Node.js: keyword plus vector hybrid search, reciprocal rank fusion, reranking, evaluation and production pitfalls.">
+    <meta name="author" content="Shivam Thakur">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system">
+    <meta name="theme-color" content="#EBEBEB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+    <meta name="keywords" content="AI search system, hybrid search, semantic search Node.js, reciprocal rank fusion, PostgreSQL full-text search, search evaluation, Shivam Thakur">
+
+    <!-- Geo -->
+    <meta name="geo.region" content="IN-UP">
+    <meta name="geo.placename" content="Agra, Uttar Pradesh, India">
+    <meta name="geo.position" content="27.1767;78.0081">
+    <meta name="ICBM" content="27.1767, 78.0081">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Shivam Thakur — Full Stack Developer">
+    <meta property="og:title" content="How to Build an AI-Powered Search System">
+    <meta property="og:description" content="Keyword plus vector hybrid search with Postgres and Node.js, rank fusion, reranking and how to evaluate search quality.">
+    <meta property="og:url" content="https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system">
+    <meta property="og:image" content="https://shivamthakur.me/assets/images/blog/how-to-build-an-ai-powered-search-system.webp">
+    <meta property="article:published_time" content="2026-11-23">
+    <meta property="article:author" content="Shivam Thakur">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Build an AI-Powered Search System">
+    <meta name="twitter:description" content="Keyword plus vector hybrid search with Postgres and Node.js, rank fusion, reranking and how to evaluate search quality.">
+    <meta name="twitter:image" content="https://shivamthakur.me/assets/images/blog/how-to-build-an-ai-powered-search-system.webp">
+
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="../assets/icon/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../assets/css/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assets/css/styles.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="../assets/images/logo/favicon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to Build an AI Search System with Hybrid Search",
+  "description": "Build an AI search system with Postgres and Node.js: keyword plus vector hybrid search, reciprocal rank fusion, reranking, evaluation and production pitfalls.",
+  "image": "https://shivamthakur.me/assets/images/blog/how-to-build-an-ai-powered-search-system.webp",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "inLanguage": "en",
+  "wordCount": 1885,
+  "keywords": "AI search system, hybrid search, semantic search Node.js, reciprocal rank fusion, PostgreSQL full-text search, search evaluation",
+  "articleSection": "AI Engineering",
+  "mainEntityOfPage": "https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system",
+  "author": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://shivamthakur.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://shivamthakur.me/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Build an AI-Powered Search System",
+      "item": "https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is hybrid search?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hybrid search runs keyword search and vector (semantic) search together and merges their results. It finds exact terms like error codes and also matches by meaning, such as paraphrased questions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is AI search different from traditional search?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Traditional search matches the words in a query to the words in documents. AI search adds embeddings so documents can match by meaning, and may add reranking or LLM-generated answers on top."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need a vector database to build AI search?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not necessarily. PostgreSQL with pgvector covers many applications and keeps data, permissions and search in one system. Dedicated vector databases help at very large scale or when you need specialised features."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is reciprocal rank fusion?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is a method that merges multiple ranked lists by summing 1 / (k + rank) for each document across the lists. It uses ranks rather than raw scores, so it works even when retrievers score on different scales."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a reranker worth the cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sometimes. It can improve the order of the top results, but adds latency and cost. Test it on a labelled query set and keep it only if the quality gain justifies the overhead."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I measure whether my search is good?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use a labelled set of real queries and compute recall@k and MRR, then compare keyword-only, vector-only and hybrid configurations. Complement it with production signals such as click-through and reformulation rate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I add AI search to an existing application?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Add an embedding column and a keyword index to your existing table, backfill embeddings in a batch job, and expose a search endpoint that fuses both retrievers. You can ship keyword search first and layer vectors on afterwards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How should I handle typos and synonyms?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Embeddings handle many paraphrases and some typos natively. For typos in keyword search, Postgres trigram similarity (pgtrgm) can help, and a curated synonym list covers domain jargon your users repeatedly search for."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="counter-scroll inner-page">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div class="preload preload-container" id="preload"><div class="preload-logo"><div class="spinner"></div></div></div>
+
+    <div class="body-background">
+        <div class="bg-item"><img loading="lazy" width="1440" height="900" src="../assets/images/item/cloud-bg.png" alt="Ambient cloud background"></div>
+    </div>
+
+    <div class="action-open-mobile d-lg-none">
+        <div class="tf-btn-icon style-2"><div class="btn-mobile-menu"><span></span></div></div>
+        <div class="nav-mobile-list">
+            <ul class="nav-mobile-item">
+                <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+                <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+                <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+                <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sidebar-tools pst-v1">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+        </ul>
+    </div>
+
+    <div class="overlay-pop"></div>
+    <main id="wrapper">
+        <div class="tf-header-wrap">
+            <a href="/" class="logo-site"><img class="image-switch" data-light="../assets/images/logo/logo-s-w.svg" data-dark="../assets/images/logo/logo-s-w.svg" loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="logo-site-name" aria-hidden="true">Shivam Thakur</span></a>
+            <div class="header-theme"><div class="tf-btn-icon toggle-switch-mode" role="button" tabindex="0" aria-label="Toggle dark mode"><i class="icon icon-light"></i></div></div>
+            
+        </div>
+        <div class="main-content" id="main-content">
+            <div class="container">
+                <div class="row blog-article-row">
+
+                            <div class="section-about banner-dark flat-spacing">
+                                <nav class="sect-tag text-caption fw-medium" aria-label="Breadcrumb">
+                                    <i class="icon icon-tes"></i>
+                                    <a href="/" class="link text-black-56">Home</a>&nbsp;/&nbsp;<a href="../blog" class="link text-black-56">Blog</a>&nbsp;/&nbsp;<span class="text-black-72">Build an AI-Powered Search System</span>
+                                </nav>
+                                <h1 class="s-title letter-space--2 text-black-72 split-text effect-blur-fade">How to Build an AI-Powered Search System</h1>
+                                <p class="s-desc text-black-56 scrolling-effect effectTop">Build an AI search system with Postgres and Node.js: keyword plus vector hybrid search, reciprocal rank fusion, reranking, evaluation and production pitfalls.</p>
+                                <div class="meta-list scrolling-effect effectTop">
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-user-circle"></i> Shivam Thakur</span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-tes"></i> <time datetime="2026-11-23">Nov 23, 2026</time></span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-high-light"></i> 10 min read</span>
+                                </div>
+                                <div class="br-line"></div>
+                            </div>
+
+                            <article class="blog-single-wrap blog-post section-work flat-spacing">
+                                <div class="image scrolling-effect effectBottom"><img loading="lazy" width="1400" height="800" src="../assets/images/blog/how-to-build-an-ai-powered-search-system.webp" alt="Search architecture showing keyword and vector retrieval merged by rank fusion and reranked into final results"></div>
+                                <div class="entry-content">
+<p class="s-desc text-black-56">Your users type "invoice not sending" and the help centre returns nothing, because the article is titled "Troubleshooting email delivery failures." Or they search for error code <code>E4021</code> and a semantic search returns five loosely related articles but not the one that contains that exact code. Both failures are common, and neither keyword search nor vector search alone fixes them.</p>
+<p class="s-desc text-black-56">This guide shows how to build an AI search system that combines both: PostgreSQL full-text search, pgvector semantic search, a rank-fusion step and an optional reranker, with a Node.js API on top. It also covers how to measure whether your search is actually good, which is the part most tutorials skip.</p>
+<h2 id="direct-answer-how-do-you-build-ai-powered-search" class="s-title letter-space--2 text-black-72">Direct answer: how do you build AI-powered search?</h2>
+<ul><li>Run <strong>two retrievers</strong>: keyword search (BM25-style or Postgres full-text) for exact terms, and <strong>vector search</strong> for meaning.</li><li><strong>Merge</strong> the two ranked lists with a simple method such as reciprocal rank fusion (RRF).</li><li>Optionally <strong>rerank</strong> the top candidates with a reranker model for better ordering.</li><li><strong>Measure</strong> with a labelled query set (recall@k, MRR) and iterate. Without evaluation you cannot tell an improvement from a regression.</li></ul>
+<h2 id="table-of-contents" class="s-title letter-space--2 text-black-72">Table of contents</h2><ul><li><a href="#why-keyword-search-and-semantic-search-both-fail-alone" class="link">Why keyword search and semantic search both fail alone</a></li><li><a href="#architecture-of-a-hybrid-ai-search-system" class="link">Architecture of a hybrid AI search system</a></li><li><a href="#step-1-schema-for-keyword-and-vector-search" class="link">Step 1: Schema for keyword and vector search</a></li><li><a href="#step-2-two-retrievers-in-nodejs" class="link">Step 2: Two retrievers in Node.js</a></li><li><a href="#step-3-merge-results-with-reciprocal-rank-fusion" class="link">Step 3: Merge results with reciprocal rank fusion</a></li><li><a href="#step-4-rerank-and-filter" class="link">Step 4: Rerank and filter</a></li><li><a href="#how-do-you-evaluate-search-quality" class="link">How do you evaluate search quality?</a></li><li><a href="#production-considerations" class="link">Production considerations</a></li><li><a href="#common-mistakes" class="link">Common mistakes</a></li><li><a href="#best-practices" class="link">Best practices</a></li><li><a href="#frequently-asked-questions" class="link">Frequently asked questions</a></li><li><a href="#conclusion" class="link">Conclusion</a></li><li><a href="#references" class="link">References</a></li></ul>
+<h2 id="why-keyword-search-and-semantic-search-both-fail-alone" class="s-title letter-space--2 text-black-72">Why keyword search and semantic search both fail alone</h2>
+<p class="s-desc text-black-56"><strong>Keyword search</strong> matches the tokens users type. It is precise for part numbers, error codes and names, and it is fast and explainable. It misses synonyms and paraphrases ("cheap" versus "budget").</p>
+<p class="s-desc text-black-56"><strong>Semantic (vector) search</strong> matches meaning through embeddings (<a href="/blog/vector-databases-explained-how-ai-search-works" class="link">how vector databases work</a>). It handles paraphrases and natural-language questions, but can be weak on rare exact tokens and sometimes returns "related but wrong" results with high confidence.</p>
+<p class="s-desc text-black-56">Hybrid search combines them so each covers the other's blind spots. It is not a magic upgrade: it adds a second index, a merge step and more to evaluate. Use it when your content has both exact identifiers and natural-language intent, which covers most product documentation, catalogues and support content.</p>
+<h2 id="architecture-of-a-hybrid-ai-search-system" class="s-title letter-space--2 text-black-72">Architecture of a hybrid AI search system</h2>
+<figure class="image-spot mermaid-wrap" style="background:#fff;border-radius:16px;padding:16px;overflow-x:auto;text-align:center"><pre class="mermaid" style="background:transparent;border:0;box-shadow:none;padding:0;margin:0">flowchart TD
+  Q[User query] --&gt; N[Normalize and embed query]
+  N --&gt; K[Keyword search: Postgres full-text]
+  N --&gt; V[Vector search: pgvector]
+  K --&gt; F[Rank fusion: RRF]
+  V --&gt; F
+  F --&gt; P[Optional reranker on top candidates]
+  P --&gt; R[Results with snippets and filters]
+  subgraph Indexing
+    D[Content change] --&gt; C[Chunk and embed]
+    C --&gt; DB[(Postgres: text, tsvector, vector, metadata)]
+  end
+  DB --&gt; K
+  DB --&gt; V</pre></figure>
+<p class="s-desc text-black-56">Keeping both indexes in one Postgres database has a real benefit: tenant filters, permissions and freshness are handled in a single place. If your scale or latency needs later outgrow it, the architecture stays the same and the retrievers become separate services.</p>
+<h2 id="step-1-schema-for-keyword-and-vector-search" class="s-title letter-space--2 text-black-72">Step 1: Schema for keyword and vector search</h2>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE docs (
+  id         bigserial PRIMARY KEY,
+  tenant_id  integer NOT NULL,
+  title      text NOT NULL,
+  body       text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  embedding  vector(1536) NOT NULL,
+  -- generated column keeps the keyword index in sync automatically
+  tsv        tsvector GENERATED ALWAYS AS (
+               setweight(to_tsvector('english', title), 'A') ||
+               setweight(to_tsvector('english', body),  'B')
+             ) STORED
+);
+
+CREATE INDEX docs_tsv_idx       ON docs USING gin  (tsv);
+CREATE INDEX docs_embedding_idx ON docs USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX docs_tenant_idx    ON docs (tenant_id);</code></pre>
+<p class="s-desc text-black-56">Title matches are weighted higher (<code>'A'</code>) than body matches (<code>'B'</code>), which usually matches user expectations. The <code>GENERATED ... STORED</code> column means you never forget to update the keyword index when the text changes. For more on Postgres search and indexing, see <a href="/learn/backend-master/full-text-search-time-series-olap-object-storage" class="link">full-text search in PostgreSQL</a> and <a href="/learn/backend-master/postgresql-indexes-explain-analyze-query-performance" class="link">indexes and EXPLAIN ANALYZE</a>.</p>
+<h2 id="step-2-two-retrievers-in-nodejs" class="s-title letter-space--2 text-black-72">Step 2: Two retrievers in Node.js</h2>
+<pre><code class="language-js">// retrievers.mjs (example code; add error handling, timeouts and pooling config for production)
+import pg from "pg";
+import OpenAI from "openai";
+
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const openai = new OpenAI();
+
+export async function embedQuery(q) {
+  const res = await openai.embeddings.create({ model: "text-embedding-3-small", input: q });
+  return JSON.stringify(res.data[0].embedding);
+}
+
+export async function keywordSearch(tenantId, q, limit = 30) {
+  const { rows } = await pool.query(
+    `SELECT id, title, ts_rank_cd(tsv, query) AS score
+       FROM docs, websearch_to_tsquery('english', $2) AS query
+      WHERE tenant_id = $1 AND tsv @@ query
+      ORDER BY score DESC
+      LIMIT $3`,
+    [tenantId, q, limit],
+  );
+  return rows;
+}
+
+export async function vectorSearch(tenantId, vector, limit = 30) {
+  const { rows } = await pool.query(
+    `SELECT id, title, embedding &lt;=&gt; $2::vector AS distance
+       FROM docs
+      WHERE tenant_id = $1
+      ORDER BY embedding &lt;=&gt; $2::vector
+      LIMIT $3`,
+    [tenantId, vector, limit],
+  );
+  return rows;
+}</code></pre>
+<p class="s-desc text-black-56"><code>websearch_to_tsquery</code> accepts the way people actually type (quoted phrases, <code>-exclude</code>, <code>or</code>) and does not throw on odd input the way <code>to_tsquery</code> can. Both queries are parameterised, which prevents SQL injection from user search text. Never interpolate the query into SQL strings.</p>
+<h2 id="step-3-merge-results-with-reciprocal-rank-fusion" class="s-title letter-space--2 text-black-72">Step 3: Merge results with reciprocal rank fusion</h2>
+<p class="s-desc text-black-56">The two retrievers return scores on different scales (a <code>ts_rank</code> number and a cosine distance), so you cannot add them directly. <strong>Reciprocal rank fusion</strong> sidesteps this by using only ranks: each document scores <code>1 / (k + rank)</code> in every list where it appears, and the scores are summed. The constant <code>k</code> (commonly 60 in the original paper) damps the influence of top ranks.</p>
+<pre><code class="language-js">// fusion.mjs
+export function rrf(lists, k = 60) {
+  const scores = new Map();
+  for (const list of lists) {
+    list.forEach((item, index) =&gt; {
+      const entry = scores.get(item.id) ?? { ...item, rrf: 0 };
+      entry.rrf += 1 / (k + index + 1);
+      scores.set(item.id, entry);
+    });
+  }
+  return [...scores.values()].sort((a, b) =&gt; b.rrf - a.rrf);
+}</code></pre>
+<pre><code class="language-js">// search-api.mjs
+import { keywordSearch, vectorSearch, embedQuery } from "./retrievers.mjs";
+import { rrf } from "./fusion.mjs";
+
+export async function hybridSearch(tenantId, q, limit = 10) {
+  const vector = await embedQuery(q);
+  const [kw, vec] = await Promise.all([keywordSearch(tenantId, q), vectorSearch(tenantId, vector)]);
+  return rrf([kw, vec]).slice(0, limit);
+}
+
+console.log(await hybridSearch(1, "invoice not sending"));</code></pre>
+<p class="s-desc text-black-56">Running the two retrievers concurrently with <code>Promise.all</code> keeps total latency near the slower of the two rather than the sum (see <a href="/blog/javascript-async-deep-dive" class="link">async JavaScript</a>). For the query "error E4021", the keyword list ranks the page containing that exact code first, the vector list ranks conceptually related pages, and fusion puts the page that appears high in both at the top.</p>
+<p class="s-desc text-black-56">RRF's appeal is that it needs no tuning of score weights. Its limit is that it ignores how <em>much</em> better one result is than another. If you need weighting, add per-retriever multipliers and validate them on your evaluation set, not by feel.</p>
+<h2 id="step-4-rerank-and-filter" class="s-title letter-space--2 text-black-72">Step 4: Rerank and filter</h2>
+<p class="s-desc text-black-56">Fusion gives a good candidate set; a <strong>reranker</strong> can improve its order. A reranker (often a cross-encoder or an LLM-based scorer) reads the query and each candidate together, which is more accurate than comparing precomputed vectors, but slower and costlier. The usual pattern is to retrieve 30–50 candidates cheaply, then rerank only the top 20 or so and return 10.</p>
+<p class="s-desc text-black-56">Because reranking adds latency and cost, apply it only if your evaluation shows a meaningful gain. Some provider and open-source rerankers exist; check the current documentation of the one you pick rather than assuming an API.</p>
+<p class="s-desc text-black-56">Practical filtering rules:</p>
+<ul><li><strong>Permissions in SQL, not after.</strong> Filter by tenant and access level in the <code>WHERE</code> clause so a user can never receive a snippet they should not see.</li><li><strong>Relevance cut-off.</strong> If the best vector distance is poor and no keyword hits exist, return "no results" rather than the least-bad guess.</li><li><strong>Snippets.</strong> Use <code>ts_headline</code> for highlighted snippets of keyword matches so users see why a result matched.</li></ul>
+<h2 id="how-do-you-evaluate-search-quality" class="s-title letter-space--2 text-black-72">How do you evaluate search quality?</h2>
+<p class="s-desc text-black-56">Build a small labelled set: 50 to 200 real queries, each with the document ids that should be found. Then compute standard measures:</p>
+<ul><li><strong>Recall@k</strong>: the share of queries where at least one correct document is in the top k.</li><li><strong>MRR (mean reciprocal rank)</strong>: the average of <code>1 / rank of the first correct result</code>.</li><li><strong>nDCG</strong>, if you have graded relevance labels.</li></ul>
+<pre><code class="language-js">// eval.mjs: recall@k and MRR over a labelled set
+export async function evaluate(cases, searchFn, k = 10) {
+  let hits = 0, rr = 0;
+  for (const { tenantId, query, relevantIds } of cases) {
+    const results = await searchFn(tenantId, query, k);
+    const rank = results.findIndex((r) =&gt; relevantIds.includes(Number(r.id)));
+    if (rank !== -1) { hits++; rr += 1 / (rank + 1); }
+  }
+  return { recallAtK: hits / cases.length, mrr: rr / cases.length };
+}</code></pre>
+<p class="s-desc text-black-56">Run it for keyword-only, vector-only and hybrid. Whichever wins on <em>your</em> data wins; do not assume hybrid always does. Add real zero-result and low-click queries from your logs to the set over time. Track click-through and reformulation rate in production as a second signal.</p>
+<h2 id="production-considerations" class="s-title letter-space--2 text-black-72">Production considerations</h2>
+<ul><li><strong>Latency budget.</strong> Embedding the query is an API call. Cache embeddings for frequent queries and set timeouts so a slow embedding call degrades to keyword-only search instead of failing. See <a href="/learn/backend-master/caching-strategies-http-cache-redis-invalidation" class="link">caching strategies</a>.</li><li><strong>Freshness.</strong> Re-embed and update rows on content change. A queue-driven indexer is more reliable than inline updates; see <a href="/learn/backend-master/message-queues-background-jobs-outbox-nodejs" class="link">message queues and background jobs</a>.</li><li><strong>Cost.</strong> Embedding a corpus is a one-time cost per content change; per-query embeddings are small but add up. OpenAI's <a href="https://developers.openai.com/api/docs/guides/batch" class="link" target="_blank" rel="noopener">Batch API</a> documents a 50% discount for asynchronous jobs and lists the embeddings endpoint as supported, which suits bulk re-indexing.</li><li><strong>Observability.</strong> Log query, retrieved ids from each retriever, fused rank and latency per stage so you can see which retriever produced a result.</li><li><strong>Scaling.</strong> Start in Postgres; if vector latency or index size becomes the bottleneck, split retrieval into a dedicated service. Pooling and replicas are covered in <a href="/learn/backend-master/scaling-backend-load-balancing-nginx-pgbouncer" class="link">scaling the backend</a>.</li><li><strong>Security.</strong> Parameterise queries, enforce tenant filters in SQL, and rate-limit the search endpoint, since each request may trigger a paid embedding call.</li></ul>
+<h2 id="common-mistakes" class="s-title letter-space--2 text-black-72">Common mistakes</h2>
+<ol><li><strong>Adding scores from different retrievers.</strong> <code>ts_rank</code> and cosine distance are not comparable; fuse ranks, or normalise carefully.</li><li><strong>Letting <code>to_tsquery</code> take raw user input.</strong> It raises errors on stray punctuation; use <code>websearch_to_tsquery</code>.</li><li><strong>Filtering permissions after retrieval.</strong> This leaks data and returns too few results.</li><li><strong>No evaluation set.</strong> Without labels, every "improvement" is an opinion.</li><li><strong>Reranking everything.</strong> Rerank a small candidate set, or latency and cost balloon.</li><li><strong>Ignoring zero-result queries.</strong> They are the best source of synonyms, typos and content gaps.</li><li><strong>Embedding on the request path with no timeout.</strong> One slow API call stalls search; degrade gracefully to keyword results.</li><li><strong>Stale index.</strong> Content edits that do not update embeddings produce confident wrong results.</li></ol>
+<h2 id="best-practices" class="s-title letter-space--2 text-black-72">Best practices</h2>
+<ul><li>Start with keyword search as a baseline, add vectors, then measure the gain.</li><li>Keep metadata (tenant, type, language, updated date) alongside every row and use it for filtering and boosting.</li><li>Weight titles above body text for keyword search.</li><li>Show users why a result matched with highlighted snippets.</li><li>Review failed searches weekly and feed them back into your evaluation set.</li><li>If an answer, not just links, is the goal, pass the top results into a <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">RAG</a> prompt with citations.</li></ul>
+<h2 id="conclusion" class="s-title letter-space--2 text-black-72">Conclusion</h2>
+<p class="s-desc text-black-56">An AI-powered search system is mostly good retrieval engineering: two retrievers that fail in different ways, a merge step that does not depend on score scales, and an evaluation loop that tells you the truth. Postgres gives you all of the pieces in one place, and Node.js ties them together in a small amount of code.</p>
+<p class="s-desc text-black-56">Start by building the keyword baseline on your own content, add the vector retriever, and compute recall@10 for both on fifty real queries. If you want the generated-answer version of this system, continue with <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">RAG architecture</a>, or see my <a href="/services/ai-integration" class="link">AI integration services</a> for help building search into a product.</p>
+<h2 id="references" class="s-title letter-space--2 text-black-72">References</h2>
+<ul><li><a href="https://www.postgresql.org/docs/current/textsearch.html" class="link" target="_blank" rel="noopener">PostgreSQL documentation: Full text search</a></li><li><a href="https://www.postgresql.org/docs/current/functions-textsearch.html" class="link" target="_blank" rel="noopener">PostgreSQL documentation: Text search functions (websearch_to_tsquery, ts_rank_cd)</a></li><li><a href="https://github.com/pgvector/pgvector" class="link" target="_blank" rel="noopener">pgvector on GitHub</a></li><li><a href="https://dl.acm.org/doi/10.1145/1571941.1572114" class="link" target="_blank" rel="noopener">Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods (Cormack et al., SIGIR 2009)</a></li><li><a href="https://developers.openai.com/api/docs/guides/embeddings" class="link" target="_blank" rel="noopener">OpenAI: Embeddings guide</a></li><li><a href="https://developers.openai.com/api/docs/guides/batch" class="link" target="_blank" rel="noopener">OpenAI: Batch API guide</a></li></ul>
+                                    <div class="blockquote-wrap"><img loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><blockquote class="quote-text font-3 fw-normal text-white-72 h5 mb-0">Written by Shivam Thakur, a Software Engineer focused on web applications, SaaS platforms and modern software products. More at <a href="/" class="link">shivamthakur.me</a>.</blockquote></div>
+                                </div>
+
+                                <div class="br-line"></div>
+
+                                <div class="entry-footer">
+                                    <div class="tags-links">
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">AI Search</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Hybrid Search</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">PostgreSQL</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Node.js</span>
+                                    </div>
+                                    <div class="social-links">
+                                        <a href="https://twitter.com/intent/tweet?url=https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system" target="_blank" rel="noopener" aria-label="Share on X"><i class="icon icon-x"></i></a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shivamthakur.me/blog/how-to-build-an-ai-powered-search-system" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="icon icon-linkin"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <section class="section-service flat-spacing" id="frequently-asked-questions" aria-label="Frequently asked questions">
+                                <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div mb-0"><i class="icon icon-service"></i> FAQ</div>
+                                <div class="" id="accordion-faq">
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-1" role="button" data-bs-toggle="collapse" aria-controls="faq-1" aria-expanded="true">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is hybrid search?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-1" class="collapse show" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Hybrid search runs keyword search and vector (semantic) search together and merges their results. It finds exact terms like error codes and also matches by meaning, such as paraphrased questions.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-2" role="button" data-bs-toggle="collapse" aria-controls="faq-2" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How is AI search different from traditional search?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-2" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Traditional search matches the words in a query to the words in documents. AI search adds embeddings so documents can match by meaning, and may add reranking or LLM-generated answers on top.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-3" role="button" data-bs-toggle="collapse" aria-controls="faq-3" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Do I need a vector database to build AI search?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-3" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Not necessarily. PostgreSQL with pgvector covers many applications and keeps data, permissions and search in one system. Dedicated vector databases help at very large scale or when you need specialised features.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-4" role="button" data-bs-toggle="collapse" aria-controls="faq-4" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is reciprocal rank fusion?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-4" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It is a method that merges multiple ranked lists by summing <code>1 / (k + rank)</code> for each document across the lists. It uses ranks rather than raw scores, so it works even when retrievers score on different scales.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-5" role="button" data-bs-toggle="collapse" aria-controls="faq-5" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is a reranker worth the cost?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-5" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Sometimes. It can improve the order of the top results, but adds latency and cost. Test it on a labelled query set and keep it only if the quality gain justifies the overhead.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-6" role="button" data-bs-toggle="collapse" aria-controls="faq-6" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How do I measure whether my search is good?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-6" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Use a labelled set of real queries and compute recall@k and MRR, then compare keyword-only, vector-only and hybrid configurations. Complement it with production signals such as click-through and reformulation rate.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-7" role="button" data-bs-toggle="collapse" aria-controls="faq-7" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can I add AI search to an existing application?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-7" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes. Add an embedding column and a keyword index to your existing table, backfill embeddings in a batch job, and expose a search endpoint that fuses both retrievers. You can ship keyword search first and layer vectors on afterwards.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-8" role="button" data-bs-toggle="collapse" aria-controls="faq-8" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How should I handle typos and synonyms?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-8" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Embeddings handle many paraphrases and some typos natively. For typos in keyword search, Postgres trigram similarity (<code>pg_trgm</code>) can help, and a curated synonym list covers domain jargon your users repeatedly search for.</p></div></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="section-contact flat-spacing spacing-tight">
+                                <div class="build-grid">
+                                    <!-- Intro + quick form -->
+                                    <div class="build-col-main">
+                                    <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div"><i class="icon icon-send"></i> Let&rsquo;s build</div>
+                                    <h2 class="s-title letter-space--2 split-text effect-blur-fade h4">Need better search <br class="d-none d-lg-block">in your product?</h2>
+                                    <form class="form-contact build-form effectFade fadeUp no-div" id="buildform"
+                                        action="https://formspree.io/f/your-form-id" method="post" novalidate="novalidate">
+                                        <div class="form-content">
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="name" id="build-name" placeholder="Your Name *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="email" name="email" id="build-email" placeholder="Email Address *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="message" id="build-message" placeholder="What are you building?">
+                                            </fieldset>
+                                        </div>
+                                        <div class="form-action">
+                                            <button type="submit" class="tf-btn-action">
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                                <span class="text text-body-3 letter-space--05 fw-medium">Send Message</span>
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    </div>
+
+                                    <!-- Dark contact card -->
+                                    <aside class="build-card effectFade fadeUp no-div">
+                                        <div class="build-card-head">
+                                            <p class="text-caption fw-medium build-card-tag">Get in touch</p>
+                                            <h5 class="build-card-title">Full Stack Developer</h5>
+                                        </div>
+
+                                        <ul class="build-card-list">
+                                            <li>
+                                                <span class="text-caption build-card-label">Email</span>
+                                                <a href="mailto:shivam.it1311@gmail.com" class="text-body-3 link">shivam.it1311@gmail.com</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">WhatsApp</span>
+                                                <a href="https://wa.me/918958394972" target="_blank" rel="noopener" class="text-body-3 link">+91 89583 94972</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Location</span>
+                                                <span class="text-body-3">Agra, Uttar Pradesh, India</span>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Availability</span>
+                                                <span class="text-body-3">Open to freelance &amp; full-time</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="build-card-social">
+                                            <span class="text-caption build-card-label">Follow</span>
+                                            <ul class="build-social-list">
+                                                <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg>
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                                </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer id="footer" class="tf-footer flat-spacing spacing-tight">
+            <div class="br-line"></div>
+            <div class="foot-dark">
+                <div class="foot-top">
+                    <a href="/" class="f-logo-link" aria-label="Shivam Thakur home">
+                        <img loading="lazy" width="30" height="30" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="f-logo-name" aria-hidden="true">Shivam Thakur</span></a>
+                    <ul class="build-social-list foot-socials">
+                        <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg></a></li>
+                        <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg></a></li>
+                    </ul>
+                    <div class="foot-cta">
+                        <a href="../contact" class="foot-btn foot-btn-outline">Hire me <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                        <a href="https://wa.me/918958394972" class="foot-btn foot-btn-wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="foot-divider foot-divider-top"></div>
+
+                <div class="foot-main">
+                    <nav class="foot-col" aria-label="Services">
+                        <span class="foot-col-title text-caption fw-medium">Services</span>
+                        <ul class="foot-list">
+                            <li><a href="../services/web-development" class="text-body-3">Full-Stack Web Apps</a></li>
+                            <li><a href="../services/saas-product-development" class="text-body-3">SaaS Product Development</a></li>
+                            <li><a href="../services/ai-integration" class="text-body-3">AI Integration</a></li>
+                            <li><a href="../services/mobile-app-development" class="text-body-3">Mobile App Development</a></li>
+                            <li><a href="../services/api-integrations" class="text-body-3">APIs &amp; Integrations</a></li>
+                            <li><a href="../services/crm-erp-development" class="text-body-3">Business Software</a></li>
+                            <li><a href="../services/ecommerce-development" class="text-body-3">E-commerce Development</a></li>
+                            <li><a href="../services/cloud-devops-services" class="text-body-3">Cloud, DevOps &amp; Care</a></li>
+                            <li><a href="../services" class="text-body-3">View all services</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Case studies">
+                        <span class="foot-col-title text-caption fw-medium">Case Studies</span>
+                        <ul class="foot-list">
+                            <li><a href="../case-studies/mydigisense-digital-presence-marketplace-platform" class="text-body-3">MyDigiSense</a></li>
+                            <li><a href="../case-studies/prodigichat-whatsapp-marketing-automation-platform" class="text-body-3">ProDigiChat</a></li>
+                            <li><a href="../case-studies/digicrm-invoice-payment-management-crm" class="text-body-3">DigiCRM</a></li>
+                            <li><a href="../case-studies/mailmaster-bulk-email-marketing-platform" class="text-body-3">MailMaster</a></li>
+                            <li><a href="../case-studies/idmats-digital-marketing-technical-skills-institute" class="text-body-3">IDMATS</a></li>
+                            <li><a href="../case-studies/digiconn-unite-digital-marketing-agency-website" class="text-body-3">DigiConn Unite</a></li>
+                            <li><a href="../case-studies/flayermarketing-digital-marketing-agency-website" class="text-body-3">FlayerMarketing</a></li>
+                            <li><a href="../case-studies" class="text-body-3">All case studies</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Learn">
+                        <span class="foot-col-title text-caption fw-medium">Learn</span>
+                        <ul class="foot-list">
+                            <li><a href="../learn/dsa-master" class="text-body-3">DSA Master (all chapters)</a></li>
+                            <li><a href="../learn/dsa-master/big-o-notation-time-complexity" class="text-body-3">Big-O &amp; Time Complexity</a></li>
+                            <li><a href="../learn/dsa-master/recursion-in-javascript" class="text-body-3">Recursion in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/hashing-hash-table-javascript" class="text-body-3">Hash Tables in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/graph-bfs-dfs-javascript" class="text-body-3">Graphs in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/sorting-algorithms-javascript" class="text-body-3">Sorting Algorithms in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dynamic-programming-1d" class="text-body-3">Dynamic Programming in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dsa-interview-preparation-roadmap" class="text-body-3">DSA Interview Prep Roadmap</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Company">
+                        <span class="foot-col-title text-caption fw-medium">Company</span>
+                        <ul class="foot-list">
+                            <li><a href="/#about" class="text-body-3">About</a></li>
+                            <li><a href="../services" class="text-body-3">Services</a></li>
+                            <li><a href="../case-studies" class="text-body-3">Case Studies</a></li>
+                            <li><a href="../blog" class="text-body-3">Blog</a></li>
+                            <li><a href="../learn" class="text-body-3">Learn</a></li>
+                            <li><a href="../contact" class="text-body-3">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="foot-col">
+                        <span class="foot-col-title text-caption fw-medium">Contact</span>
+                        <ul class="foot-contact-list">
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4.7l-8 5.334L4 8.7V6.297l8 5.333l8-5.333z"/></svg><a href="mailto:shivam.it1311@gmail.com" class="text-body-3">shivam.it1311@gmail.com</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24a11.4 11.4 0 0 0 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><a href="tel:+918958394972" class="text-body-3">+91 89583 94972</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9A2.5 2.5 0 0 1 12 11.5"/></svg><span class="text-body-3">Agra, Uttar Pradesh, India</span></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m1 5v5.41l3.29 3.3l-1.41 1.41L11 13V7z"/></svg><span class="text-body-3">Replies within 24 hours</span></li>
+                        </ul>
+                        <div class="foot-badge">
+                            <span class="foot-status-dot" aria-hidden="true"></span>
+                            <span><span class="foot-badge-cap text-caption">Availability</span><strong class="text-body-3">Open to freelance &amp; full-time</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="foot-divider"></div>
+
+                <div class="foot-bottom">
+                    <p class="text-nocopy text-caption">&copy; 2026 Shivam Thakur &middot; Full Stack Developer</p>
+                    <p class="foot-bottom-mid text-caption">Based in Agra, India &middot; working worldwide</p>
+                    <div class="foot-meta">
+                        <a href="/sitemap.xml" class="text-caption">Sitemap</a>
+                        <a href="#" class="text-caption go-top">Back to top</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </main>
+
+    <script defer src="../assets/js/jquery.min.js"></script>
+    <script defer src="../assets/js/bootstrap.min.js"></script>
+    <script defer src="../assets/js/jquery.nice-select.min.js"></script>
+    <script defer src="../assets/js/jquery-validate.js"></script>
+    <script defer src="../assets/js/swiper-bundle.min.js"></script>
+    <script defer src="../assets/js/carousel.js"></script>
+    <script defer src="../assets/js/infinityslide.js"></script>
+    <script defer src="../assets/js/ScrollSmooth.js"></script>
+    <script defer src="../assets/js/gsap.min.js"></script>
+    <script defer src="../assets/js/SplitText.min.js"></script>
+    <script defer src="../assets/js/ScrollTrigger.min.js"></script>
+    <script defer src="../assets/js/ScrollToPlugin.min.js"></script>
+    <script defer src="../assets/js/gsapAnimation.js"></script>
+    <script defer src="../assets/js/countto.js"></script>
+    <script defer src="../assets/js/animation-change-text.js"></script>
+    <script defer src="../assets/js/main.js"></script>
+    <script defer src="../assets/js/highlight.min.js"></script>
+    <script>document.addEventListener("DOMContentLoaded", function () { hljs.highlightAll(); });</script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav d-lg-none">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><span class="tool-tip">Home</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><span class="tool-tip">About</span></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><span class="tool-tip">Cases</span></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><span class="tool-tip">Services</span></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><span class="tool-tip">Blog</span></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><span class="tool-tip">Learn</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><span class="tool-tip">Contact</span></a></li>
+        </ul>
+    </div>
+    <!-- /Mobile Bottom Navigation Bar -->
+    <!-- Floating Contact Buttons -->
+    <div class="float-contact">
+        <a href="#" class="float-btn float-top go-top" aria-label="Back to top"><i class="icon icon-arrow-top" aria-hidden="true"></i></a>
+        <a href="https://wa.me/918958394972" class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        </a>
+        <a href="tel:+918958394972" class="float-btn float-call" aria-label="Call us">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.53 15.53 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></svg>
+        </a>
+    </div>
+    <!-- /Floating Contact Buttons -->
+    <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    </script>
+</body>
+
+</html>

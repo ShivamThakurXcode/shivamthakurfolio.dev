@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>AI Agents vs Chatbots: Key Differences for Developers — Shivam Thakur</title>
+    <meta name="description" content="AI agents vs chatbots: learn how they differ in autonomy, tools, memory and risk, with a decision table, loop diagram and a code comparison for developers.">
+    <meta name="author" content="Shivam Thakur">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference">
+    <meta name="theme-color" content="#EBEBEB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+    <meta name="keywords" content="AI agents vs chatbots, AI agent vs chatbot difference, agentic AI, LLM agent, AI workflow vs agent, tool calling, Shivam Thakur">
+
+    <!-- Geo -->
+    <meta name="geo.region" content="IN-UP">
+    <meta name="geo.placename" content="Agra, Uttar Pradesh, India">
+    <meta name="geo.position" content="27.1767;78.0081">
+    <meta name="ICBM" content="27.1767, 78.0081">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Shivam Thakur — Full Stack Developer">
+    <meta property="og:title" content="AI Agents vs AI Chatbots: What's the Difference?">
+    <meta property="og:description" content="A developer's comparison of AI agents and chatbots: control flow, tools, cost, risk and when each is the right design.">
+    <meta property="og:url" content="https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference">
+    <meta property="og:image" content="https://shivamthakur.me/assets/images/blog/ai-agents-vs-ai-chatbots-whats-the-difference.webp">
+    <meta property="article:published_time" content="2026-11-23">
+    <meta property="article:author" content="Shivam Thakur">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI Agents vs AI Chatbots: What's the Difference?">
+    <meta name="twitter:description" content="A developer's comparison of AI agents and chatbots: control flow, tools, cost, risk and when each is the right design.">
+    <meta name="twitter:image" content="https://shivamthakur.me/assets/images/blog/ai-agents-vs-ai-chatbots-whats-the-difference.webp">
+
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="../assets/icon/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../assets/css/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assets/css/styles.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="../assets/images/logo/favicon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI Agents vs Chatbots: Key Differences for Developers",
+  "description": "AI agents vs chatbots: learn how they differ in autonomy, tools, memory and risk, with a decision table, loop diagram and a code comparison for developers.",
+  "image": "https://shivamthakur.me/assets/images/blog/ai-agents-vs-ai-chatbots-whats-the-difference.webp",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "inLanguage": "en",
+  "wordCount": 1908,
+  "keywords": "AI agents vs chatbots, AI agent vs chatbot difference, agentic AI, LLM agent, AI workflow vs agent, tool calling",
+  "articleSection": "AI Engineering",
+  "mainEntityOfPage": "https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference",
+  "author": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://shivamthakur.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://shivamthakur.me/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AI Agents vs Chatbots",
+      "item": "https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the main difference between an AI agent and a chatbot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A chatbot replies to messages; an agent pursues a goal by choosing and executing actions in a loop. The practical test is whether a model decides which tools to call and what to do next."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is ChatGPT a chatbot or an agent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on the mode. A plain conversation is chatbot behaviour. When the product uses tools such as search, code execution or connected apps to complete a multi-step task, it behaves like an agent. The label describes the architecture of a given feature, not the whole product."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are AI agents better than chatbots?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not inherently. Agents can complete tasks that chatbots cannot, but they are slower, costlier and riskier. For answering questions from documentation, a chatbot with good retrieval is often the better engineering choice."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do AI agents need an LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Today's agents typically use an LLM for decision-making, but the concept of an agent (perceive, decide, act) is older than LLMs. In this article, \"agent\" means an LLM-driven agent."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a chatbot become an agent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Add tools, a loop and state management behind the same chat interface, along with permissions, limits and logging. The user-facing UI can stay the same."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between an AI agent and a workflow?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In a workflow your code defines the sequence of steps and LLM calls. In an agent the model decides the sequence at runtime. Workflows are more predictable; agents are more flexible."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are AI agents safe for production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They can be, with narrow tool permissions, approval gates for irreversible actions, step and cost limits, logging and evaluation. Without those controls they are a risk, particularly when they read untrusted content."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What tech stack do I need to build an agent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An LLM API with tool calling, a backend that implements the tools, state storage and logging. In Node.js the OpenAI SDK or the Agents SDK works; the next article builds one step by step."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="counter-scroll inner-page">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div class="preload preload-container" id="preload"><div class="preload-logo"><div class="spinner"></div></div></div>
+
+    <div class="body-background">
+        <div class="bg-item"><img loading="lazy" width="1440" height="900" src="../assets/images/item/cloud-bg.png" alt="Ambient cloud background"></div>
+    </div>
+
+    <div class="action-open-mobile d-lg-none">
+        <div class="tf-btn-icon style-2"><div class="btn-mobile-menu"><span></span></div></div>
+        <div class="nav-mobile-list">
+            <ul class="nav-mobile-item">
+                <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+                <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+                <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+                <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sidebar-tools pst-v1">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+        </ul>
+    </div>
+
+    <div class="overlay-pop"></div>
+    <main id="wrapper">
+        <div class="tf-header-wrap">
+            <a href="/" class="logo-site"><img class="image-switch" data-light="../assets/images/logo/logo-s-w.svg" data-dark="../assets/images/logo/logo-s-w.svg" loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="logo-site-name" aria-hidden="true">Shivam Thakur</span></a>
+            <div class="header-theme"><div class="tf-btn-icon toggle-switch-mode" role="button" tabindex="0" aria-label="Toggle dark mode"><i class="icon icon-light"></i></div></div>
+            
+        </div>
+        <div class="main-content" id="main-content">
+            <div class="container">
+                <div class="row blog-article-row">
+
+                            <div class="section-about banner-dark flat-spacing">
+                                <nav class="sect-tag text-caption fw-medium" aria-label="Breadcrumb">
+                                    <i class="icon icon-tes"></i>
+                                    <a href="/" class="link text-black-56">Home</a>&nbsp;/&nbsp;<a href="../blog" class="link text-black-56">Blog</a>&nbsp;/&nbsp;<span class="text-black-72">AI Agents vs Chatbots</span>
+                                </nav>
+                                <h1 class="s-title letter-space--2 text-black-72 split-text effect-blur-fade">AI Agents vs AI Chatbots: What's the Difference?</h1>
+                                <p class="s-desc text-black-56 scrolling-effect effectTop">AI agents vs chatbots: learn how they differ in autonomy, tools, memory and risk, with a decision table, loop diagram and a code comparison for developers.</p>
+                                <div class="meta-list scrolling-effect effectTop">
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-user-circle"></i> Shivam Thakur</span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-tes"></i> <time datetime="2026-11-23">Nov 23, 2026</time></span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-high-light"></i> 10 min read</span>
+                                </div>
+                                <div class="br-line"></div>
+                            </div>
+
+                            <article class="blog-single-wrap blog-post section-work flat-spacing">
+                                <div class="image scrolling-effect effectBottom"><img loading="lazy" width="1400" height="800" src="../assets/images/blog/ai-agents-vs-ai-chatbots-whats-the-difference.webp" alt="Side-by-side diagram: a chatbot answers in one step, while an AI agent loops through reasoning, tool calls and observations"></div>
+                                <div class="entry-content">
+<p class="s-desc text-black-56">A product manager asks for "an AI agent that handles support." The team builds a chat window on top of an LLM and ships it. A week later someone asks why it cannot actually issue a refund. The answer is that they built a chatbot and the request needed an agent.</p>
+<p class="s-desc text-black-56">The words are used interchangeably in marketing, but the engineering is different. This article explains AI agents vs chatbots in practical terms: what each one does, how the control flow differs, where each fits, and what changes when software is allowed to take actions. It is written for developers and SaaS founders deciding what to build.</p>
+<h2 id="direct-answer" class="s-title letter-space--2 text-black-72">Direct answer</h2>
+<ul><li>A <strong>chatbot</strong> responds to messages. Its job ends when it produces text. It may use retrieval or a fixed script, but a human performs any resulting action.</li><li>An <strong>AI agent</strong> pursues a goal. An LLM decides which tools to call, observes the results and repeats until the task is done or it stops.</li><li>The technical difference is the <strong>loop</strong>: a chatbot is one model call per turn; an agent is a model inside a loop with tools and state.</li><li>Agents can do more and fail in more ways. They cost more, are slower, and need permissions, limits and logging that a chatbot does not.</li></ul>
+<h2 id="table-of-contents" class="s-title letter-space--2 text-black-72">Table of contents</h2><ul><li><a href="#definitions-that-hold-up-in-code" class="link">Definitions that hold up in code</a></li><li><a href="#how-the-control-flow-differs" class="link">How the control flow differs</a></li><li><a href="#ai-agents-vs-chatbots-comparison-table" class="link">AI agents vs chatbots: comparison table</a></li><li><a href="#the-same-task-built-both-ways" class="link">The same task, built both ways</a></li><li><a href="#when-should-you-use-a-chatbot-and-when-an-agent" class="link">When should you use a chatbot, and when an agent?</a></li><li><a href="#production-considerations-for-agents" class="link">Production considerations for agents</a></li><li><a href="#common-mistakes" class="link">Common mistakes</a></li><li><a href="#best-practices" class="link">Best practices</a></li><li><a href="#frequently-asked-questions" class="link">Frequently asked questions</a></li><li><a href="#conclusion" class="link">Conclusion</a></li><li><a href="#references" class="link">References</a></li></ul>
+<h2 id="definitions-that-hold-up-in-code" class="s-title letter-space--2 text-black-72">Definitions that hold up in code</h2>
+<p class="s-desc text-black-56">The industry has not settled on a single definition, so here are working ones that are useful when you read code.</p>
+<p class="s-desc text-black-56">A <strong>chatbot</strong> is a conversational interface. Rule-based chatbots match intents and return scripted replies. LLM chatbots generate replies from a model, often with retrieved documents (<a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">RAG</a>). In both cases the output is a message.</p>
+<p class="s-desc text-black-56">An <strong>AI agent</strong> is a system where a model chooses actions. Anthropic's engineering article <a href="https://www.anthropic.com/engineering/building-effective-agents" class="link" target="_blank" rel="noopener">Building effective agents</a> draws a useful line: <em>workflows</em> are systems where LLMs and tools are orchestrated through predefined code paths, while <em>agents</em> are systems where the LLM dynamically directs its own process and tool usage. That distinction is also a good design filter, because many products that are called agents are really workflows, and that is often the better choice.</p>
+<p class="s-desc text-black-56">Notice that these are not two separate technologies. An agent usually has a chat interface. What makes it an agent is what sits behind that interface.</p>
+<h2 id="how-the-control-flow-differs" class="s-title letter-space--2 text-black-72">How the control flow differs</h2>
+<p class="s-desc text-black-56">A chatbot turn is linear. An agent turn is a loop.</p>
+<figure class="image-spot mermaid-wrap" style="background:#fff;border-radius:16px;padding:16px;overflow-x:auto;text-align:center"><pre class="mermaid" style="background:transparent;border:0;box-shadow:none;padding:0;margin:0">flowchart TD
+  subgraph Chatbot
+    U1[User message] --&gt; M1[LLM call]
+    M1 --&gt; R1[Text reply]
+  end
+  subgraph Agent
+    U2[User goal] --&gt; M2[LLM decides next step]
+    M2 --&gt;|tool call| T[Run tool]
+    T --&gt; O[Observation]
+    O --&gt; M2
+    M2 --&gt;|done| R2[Final answer]
+  end</pre></figure>
+<p class="s-desc text-black-56">In the agent loop, the model sees the goal and the tool descriptions, picks a tool, your code executes it, the result goes back to the model, and the cycle continues. The loop ends when the model produces a final answer or when your code stops it (a step limit, a budget or a human approval gate). Control of the <em>next step</em> has moved from your code to the model, and that is the source of both the power and the risk.</p>
+<h2 id="ai-agents-vs-chatbots-comparison-table" class="s-title letter-space--2 text-black-72">AI agents vs chatbots: comparison table</h2>
+<table><thead><tr><th>Criterion</th><th>Chatbot</th><th>AI agent</th></tr></thead><tbody><tr><td>Primary output</td><td>A message</td><td>A completed task (plus a message)</td></tr><tr><td>Control flow</td><td>One model call per turn, fixed by your code</td><td>Model chooses steps inside a loop</td></tr><tr><td>Tools and actions</td><td>None, or read-only retrieval</td><td>Calls APIs, databases, code, other services</td></tr><tr><td>Memory and state</td><td>Conversation history</td><td>History plus task state, scratchpad, long-term memory</td></tr><tr><td>Latency</td><td>Typically one call</td><td>Several sequential calls; seconds to minutes</td></tr><tr><td>Cost per request</td><td>Low and predictable</td><td>Higher and variable with the number of steps</td></tr><tr><td>Failure modes</td><td>Wrong or vague answer</td><td>Wrong answer, wrong action, loops, runaway cost</td></tr><tr><td>Security surface</td><td>Prompt injection leaks text</td><td>Prompt injection can trigger actions</td></tr><tr><td>Testing</td><td>Check answers</td><td>Check answers, tool choices and side effects</td></tr><tr><td>Best fit</td><td>FAQs, guidance, drafting</td><td>Multi-step tasks with tools and clear success criteria</td></tr></tbody></table>
+<p class="s-desc text-black-56">These are general tendencies, not measurements. A well-built chatbot can be excellent and a careless agent can be both slower and worse.</p>
+<h2 id="the-same-task-built-both-ways" class="s-title letter-space--2 text-black-72">The same task, built both ways</h2>
+<p class="s-desc text-black-56">Take the request: "Where is order 1042, and can I get a refund?"</p>
+<p class="s-desc text-black-56"><strong>Chatbot version.</strong> Retrieve the refund policy, answer with the policy text, and tell the user to contact support. It cannot look up the order or act.</p>
+<p class="s-desc text-black-56"><strong>Agent version.</strong> The model calls <code>get_order(1042)</code>, reads that it shipped 3 days ago, calls <code>check_refund_eligibility(1042)</code>, and then either calls <code>create_refund_request(1042)</code> or explains why not.</p>
+<p class="s-desc text-black-56">Here is the shape of the difference in code. The first is a chatbot turn; the second is an agent loop. Both use the OpenAI Node SDK and the Responses API. The agent version is a simplified sketch (no error handling, no step budget on tool results), which <a href="/blog/how-to-build-an-ai-agent-using-nodejs" class="link">the next article</a> turns into something sturdier.</p>
+<pre><code class="language-js">// chatbot.mjs: one call, text in, text out
+import OpenAI from "openai";
+const openai = new OpenAI();
+
+const reply = await openai.responses.create({
+  model: process.env.OPENAI_MODEL,
+  instructions: "You are a support assistant. Explain our refund policy clearly.",
+  input: "Where is order 1042, and can I get a refund?",
+});
+console.log(reply.output_text); // cannot look up the order, only talks about it</code></pre>
+<pre><code class="language-js">// agent-sketch.mjs: model-in-a-loop with tools (simplified sketch, not production-ready)
+import OpenAI from "openai";
+const openai = new OpenAI();
+
+const tools = [
+  { type: "function", name: "get_order", description: "Fetch an order by id",
+    parameters: { type: "object", properties: { id: { type: "number" } }, required: ["id"], additionalProperties: false }, strict: true },
+];
+const impl = { get_order: async ({ id }) =&gt; ({ id, status: "shipped", shippedDaysAgo: 3 }) };
+
+let input = [{ role: "user", content: "Where is order 1042, and can I get a refund?" }];
+for (let step = 0; step &lt; 5; step++) {          // hard step limit
+  const res = await openai.responses.create({ model: process.env.OPENAI_MODEL, input, tools });
+  input = [...input, ...res.output];
+  const calls = res.output.filter((o) =&gt; o.type === "function_call");
+  if (calls.length === 0) { console.log(res.output_text); break; }
+  for (const c of calls) {
+    const result = await impl[c.name](JSON.parse(c.arguments));
+    input.push({ type: "function_call_output", call_id: c.call_id, output: JSON.stringify(result) });
+  }
+}</code></pre>
+<p class="s-desc text-black-56">Two details to note. The tool definition shape (<code>type: "function"</code>, <code>parameters</code> as JSON Schema, <code>strict: true</code>) and the <code>function_call</code> / <code>function_call_output</code> items follow the <a href="https://developers.openai.com/api/docs/guides/function-calling" class="link" target="_blank" rel="noopener">OpenAI function calling guide</a>. And the <code>for</code> loop with a fixed limit is the simplest guardrail you can add; without it, a confused model can loop until your budget does.</p>
+<h2 id="when-should-you-use-a-chatbot-and-when-an-agent" class="s-title letter-space--2 text-black-72">When should you use a chatbot, and when an agent?</h2>
+<p class="s-desc text-black-56">Use a <strong>chatbot</strong> when the user needs information or guidance, the answer can be produced from a knowledge base, and an action, if any, is performed by a person. Support FAQs, documentation assistants and onboarding helpers fit here.</p>
+<p class="s-desc text-black-56">Use a <strong>workflow</strong> (fixed steps with LLM calls inside) when the process is known in advance: classify a ticket, extract fields, draft a reply, route it. It is cheaper, faster and easier to test than an agent.</p>
+<p class="s-desc text-black-56">Use an <strong>agent</strong> when the steps cannot be known in advance, the task needs several tools, and success can be checked. Researching a topic across sources, triaging a bug by reading logs and code, or reconciling records across systems are agent-shaped.</p>
+<p class="s-desc text-black-56">A good rule: start with the least autonomous design that solves the problem, and add autonomy only where the fixed version demonstrably fails. If you can draw the flowchart ahead of time, you probably want a workflow.</p>
+<h2 id="production-considerations-for-agents" class="s-title letter-space--2 text-black-72">Production considerations for agents</h2>
+<ul><li><strong>Permissions.</strong> Give each tool the narrowest scope. A tool that can refund up to a limit is safer than one that can run arbitrary SQL.</li><li><strong>Human approval.</strong> Require confirmation for irreversible or high-value actions such as payments, deletions and external emails.</li><li><strong>Prompt injection.</strong> Anything an agent reads (web pages, emails, tickets) can carry instructions. Treat tool output as untrusted data, and never let it expand the agent's permissions.</li><li><strong>Limits.</strong> Cap steps, tokens, tool calls and wall-clock time. Return a clear failure instead of looping.</li><li><strong>Observability.</strong> Log every model call, tool call, arguments and result with a trace id. Our <a href="/learn/backend-master/logging-monitoring-tracing-nodejs-observability" class="link">observability chapter</a> covers the tooling.</li><li><strong>Idempotency.</strong> Agents retry. Make write tools idempotent so a repeated call does not double-refund. See <a href="/learn/backend-master/rest-api-design-pagination-idempotency-versioning" class="link">idempotency in API design</a>.</li><li><strong>Evaluation.</strong> Test with scenarios that check the final outcome and the tool trajectory, not only the final text.</li></ul>
+<h2 id="common-mistakes" class="s-title letter-space--2 text-black-72">Common mistakes</h2>
+<ol><li><strong>Calling a chat window an agent.</strong> Without tools and a loop it is a chatbot, and that may be perfectly fine.</li><li><strong>Using an agent where a workflow would do.</strong> Extra autonomy adds latency, cost and variance for no benefit.</li><li><strong>Unbounded loops.</strong> No step limit means a single bad run can burn money.</li><li><strong>Over-broad tools.</strong> One "execute anything" tool turns every prompt injection into an incident.</li><li><strong>No human gate on irreversible actions.</strong> Approval for destructive steps is cheap insurance.</li><li><strong>Vague tool descriptions.</strong> The model chooses tools by reading their descriptions; unclear names and parameters produce wrong calls.</li><li><strong>Testing only the happy path.</strong> Test tool errors, empty results, rate limits and contradictory data.</li></ol>
+<h2 id="best-practices" class="s-title letter-space--2 text-black-72">Best practices</h2>
+<ul><li>Pick the simplest architecture that works: single call, then workflow, then agent.</li><li>Write tool descriptions like API documentation: purpose, inputs, units, failure cases.</li><li>Return structured, concise tool results; long raw dumps waste tokens and confuse the model.</li><li>Keep a deterministic fallback, such as escalation to a human, when the agent is unsure.</li><li>Track cost and latency per task from day one.</li><li>Build the tool layer as ordinary, well-tested backend code. The model is replaceable; your APIs are not.</li></ul>
+<h2 id="conclusion" class="s-title letter-space--2 text-black-72">Conclusion</h2>
+<p class="s-desc text-black-56">The difference in AI agents vs chatbots is control. A chatbot answers; an agent decides, acts and checks. That extra control is valuable for multi-step tasks and expensive everywhere else, so choose the least autonomous design that meets the goal and add limits before you add power.</p>
+<p class="s-desc text-black-56">A good next step is to implement the tool layer first: three or four small, well-documented, permission-scoped functions. Then read <a href="/blog/how-to-build-an-ai-agent-using-nodejs" class="link">How to Build an AI Agent Using Node.js</a> to wire them into a loop, or look at my <a href="/services/ai-integration" class="link">AI integration services</a> if you want help scoping one.</p>
+<h2 id="references" class="s-title letter-space--2 text-black-72">References</h2>
+<ul><li><a href="https://www.anthropic.com/engineering/building-effective-agents" class="link" target="_blank" rel="noopener">Anthropic: Building effective agents</a></li><li><a href="https://developers.openai.com/api/docs/guides/function-calling" class="link" target="_blank" rel="noopener">OpenAI: Function calling guide</a></li><li><a href="https://developers.openai.com/api/docs/guides/agents/quickstart" class="link" target="_blank" rel="noopener">OpenAI: Agents guide</a></li><li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" class="link" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></li></ul>
+                                    <div class="blockquote-wrap"><img loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><blockquote class="quote-text font-3 fw-normal text-white-72 h5 mb-0">Written by Shivam Thakur, a Software Engineer focused on web applications, SaaS platforms and modern software products. More at <a href="/" class="link">shivamthakur.me</a>.</blockquote></div>
+                                </div>
+
+                                <div class="br-line"></div>
+
+                                <div class="entry-footer">
+                                    <div class="tags-links">
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">AI Agents</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Chatbots</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">LLM</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Tool Calling</span>
+                                    </div>
+                                    <div class="social-links">
+                                        <a href="https://twitter.com/intent/tweet?url=https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference" target="_blank" rel="noopener" aria-label="Share on X"><i class="icon icon-x"></i></a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shivamthakur.me/blog/ai-agents-vs-ai-chatbots-whats-the-difference" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="icon icon-linkin"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <section class="section-service flat-spacing" id="frequently-asked-questions" aria-label="Frequently asked questions">
+                                <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div mb-0"><i class="icon icon-service"></i> FAQ</div>
+                                <div class="" id="accordion-faq">
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-1" role="button" data-bs-toggle="collapse" aria-controls="faq-1" aria-expanded="true">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is the main difference between an AI agent and a chatbot?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-1" class="collapse show" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">A chatbot replies to messages; an agent pursues a goal by choosing and executing actions in a loop. The practical test is whether a model decides which tools to call and what to do next.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-2" role="button" data-bs-toggle="collapse" aria-controls="faq-2" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is ChatGPT a chatbot or an agent?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-2" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It depends on the mode. A plain conversation is chatbot behaviour. When the product uses tools such as search, code execution or connected apps to complete a multi-step task, it behaves like an agent. The label describes the architecture of a given feature, not the whole product.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-3" role="button" data-bs-toggle="collapse" aria-controls="faq-3" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Are AI agents better than chatbots?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-3" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Not inherently. Agents can complete tasks that chatbots cannot, but they are slower, costlier and riskier. For answering questions from documentation, a chatbot with good retrieval is often the better engineering choice.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-4" role="button" data-bs-toggle="collapse" aria-controls="faq-4" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Do AI agents need an LLM?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-4" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Today's agents typically use an LLM for decision-making, but the concept of an agent (perceive, decide, act) is older than LLMs. In this article, "agent" means an LLM-driven agent.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-5" role="button" data-bs-toggle="collapse" aria-controls="faq-5" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can a chatbot become an agent?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-5" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes. Add tools, a loop and state management behind the same chat interface, along with permissions, limits and logging. The user-facing UI can stay the same.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-6" role="button" data-bs-toggle="collapse" aria-controls="faq-6" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is the difference between an AI agent and a workflow?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-6" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">In a workflow your code defines the sequence of steps and LLM calls. In an agent the model decides the sequence at runtime. Workflows are more predictable; agents are more flexible.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-7" role="button" data-bs-toggle="collapse" aria-controls="faq-7" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Are AI agents safe for production?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-7" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">They can be, with narrow tool permissions, approval gates for irreversible actions, step and cost limits, logging and evaluation. Without those controls they are a risk, particularly when they read untrusted content.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-8" role="button" data-bs-toggle="collapse" aria-controls="faq-8" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What tech stack do I need to build an agent?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-8" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">An LLM API with tool calling, a backend that implements the tools, state storage and logging. In Node.js the OpenAI SDK or the Agents SDK works; the next article builds one step by step.</p></div></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="section-contact flat-spacing spacing-tight">
+                                <div class="build-grid">
+                                    <!-- Intro + quick form -->
+                                    <div class="build-col-main">
+                                    <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div"><i class="icon icon-send"></i> Let&rsquo;s build</div>
+                                    <h2 class="s-title letter-space--2 split-text effect-blur-fade h4">Not sure if you need an agent <br class="d-none d-lg-block">or a simpler design?</h2>
+                                    <form class="form-contact build-form effectFade fadeUp no-div" id="buildform"
+                                        action="https://formspree.io/f/your-form-id" method="post" novalidate="novalidate">
+                                        <div class="form-content">
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="name" id="build-name" placeholder="Your Name *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="email" name="email" id="build-email" placeholder="Email Address *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="message" id="build-message" placeholder="What are you building?">
+                                            </fieldset>
+                                        </div>
+                                        <div class="form-action">
+                                            <button type="submit" class="tf-btn-action">
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                                <span class="text text-body-3 letter-space--05 fw-medium">Send Message</span>
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    </div>
+
+                                    <!-- Dark contact card -->
+                                    <aside class="build-card effectFade fadeUp no-div">
+                                        <div class="build-card-head">
+                                            <p class="text-caption fw-medium build-card-tag">Get in touch</p>
+                                            <h5 class="build-card-title">Full Stack Developer</h5>
+                                        </div>
+
+                                        <ul class="build-card-list">
+                                            <li>
+                                                <span class="text-caption build-card-label">Email</span>
+                                                <a href="mailto:shivam.it1311@gmail.com" class="text-body-3 link">shivam.it1311@gmail.com</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">WhatsApp</span>
+                                                <a href="https://wa.me/918958394972" target="_blank" rel="noopener" class="text-body-3 link">+91 89583 94972</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Location</span>
+                                                <span class="text-body-3">Agra, Uttar Pradesh, India</span>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Availability</span>
+                                                <span class="text-body-3">Open to freelance &amp; full-time</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="build-card-social">
+                                            <span class="text-caption build-card-label">Follow</span>
+                                            <ul class="build-social-list">
+                                                <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg>
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                                </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer id="footer" class="tf-footer flat-spacing spacing-tight">
+            <div class="br-line"></div>
+            <div class="foot-dark">
+                <div class="foot-top">
+                    <a href="/" class="f-logo-link" aria-label="Shivam Thakur home">
+                        <img loading="lazy" width="30" height="30" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="f-logo-name" aria-hidden="true">Shivam Thakur</span></a>
+                    <ul class="build-social-list foot-socials">
+                        <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg></a></li>
+                        <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg></a></li>
+                    </ul>
+                    <div class="foot-cta">
+                        <a href="../contact" class="foot-btn foot-btn-outline">Hire me <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                        <a href="https://wa.me/918958394972" class="foot-btn foot-btn-wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="foot-divider foot-divider-top"></div>
+
+                <div class="foot-main">
+                    <nav class="foot-col" aria-label="Services">
+                        <span class="foot-col-title text-caption fw-medium">Services</span>
+                        <ul class="foot-list">
+                            <li><a href="../services/web-development" class="text-body-3">Full-Stack Web Apps</a></li>
+                            <li><a href="../services/saas-product-development" class="text-body-3">SaaS Product Development</a></li>
+                            <li><a href="../services/ai-integration" class="text-body-3">AI Integration</a></li>
+                            <li><a href="../services/mobile-app-development" class="text-body-3">Mobile App Development</a></li>
+                            <li><a href="../services/api-integrations" class="text-body-3">APIs &amp; Integrations</a></li>
+                            <li><a href="../services/crm-erp-development" class="text-body-3">Business Software</a></li>
+                            <li><a href="../services/ecommerce-development" class="text-body-3">E-commerce Development</a></li>
+                            <li><a href="../services/cloud-devops-services" class="text-body-3">Cloud, DevOps &amp; Care</a></li>
+                            <li><a href="../services" class="text-body-3">View all services</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Case studies">
+                        <span class="foot-col-title text-caption fw-medium">Case Studies</span>
+                        <ul class="foot-list">
+                            <li><a href="../case-studies/mydigisense-digital-presence-marketplace-platform" class="text-body-3">MyDigiSense</a></li>
+                            <li><a href="../case-studies/prodigichat-whatsapp-marketing-automation-platform" class="text-body-3">ProDigiChat</a></li>
+                            <li><a href="../case-studies/digicrm-invoice-payment-management-crm" class="text-body-3">DigiCRM</a></li>
+                            <li><a href="../case-studies/mailmaster-bulk-email-marketing-platform" class="text-body-3">MailMaster</a></li>
+                            <li><a href="../case-studies/idmats-digital-marketing-technical-skills-institute" class="text-body-3">IDMATS</a></li>
+                            <li><a href="../case-studies/digiconn-unite-digital-marketing-agency-website" class="text-body-3">DigiConn Unite</a></li>
+                            <li><a href="../case-studies/flayermarketing-digital-marketing-agency-website" class="text-body-3">FlayerMarketing</a></li>
+                            <li><a href="../case-studies" class="text-body-3">All case studies</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Learn">
+                        <span class="foot-col-title text-caption fw-medium">Learn</span>
+                        <ul class="foot-list">
+                            <li><a href="../learn/dsa-master" class="text-body-3">DSA Master (all chapters)</a></li>
+                            <li><a href="../learn/dsa-master/big-o-notation-time-complexity" class="text-body-3">Big-O &amp; Time Complexity</a></li>
+                            <li><a href="../learn/dsa-master/recursion-in-javascript" class="text-body-3">Recursion in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/hashing-hash-table-javascript" class="text-body-3">Hash Tables in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/graph-bfs-dfs-javascript" class="text-body-3">Graphs in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/sorting-algorithms-javascript" class="text-body-3">Sorting Algorithms in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dynamic-programming-1d" class="text-body-3">Dynamic Programming in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dsa-interview-preparation-roadmap" class="text-body-3">DSA Interview Prep Roadmap</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Company">
+                        <span class="foot-col-title text-caption fw-medium">Company</span>
+                        <ul class="foot-list">
+                            <li><a href="/#about" class="text-body-3">About</a></li>
+                            <li><a href="../services" class="text-body-3">Services</a></li>
+                            <li><a href="../case-studies" class="text-body-3">Case Studies</a></li>
+                            <li><a href="../blog" class="text-body-3">Blog</a></li>
+                            <li><a href="../learn" class="text-body-3">Learn</a></li>
+                            <li><a href="../contact" class="text-body-3">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="foot-col">
+                        <span class="foot-col-title text-caption fw-medium">Contact</span>
+                        <ul class="foot-contact-list">
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4.7l-8 5.334L4 8.7V6.297l8 5.333l8-5.333z"/></svg><a href="mailto:shivam.it1311@gmail.com" class="text-body-3">shivam.it1311@gmail.com</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24a11.4 11.4 0 0 0 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><a href="tel:+918958394972" class="text-body-3">+91 89583 94972</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9A2.5 2.5 0 0 1 12 11.5"/></svg><span class="text-body-3">Agra, Uttar Pradesh, India</span></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m1 5v5.41l3.29 3.3l-1.41 1.41L11 13V7z"/></svg><span class="text-body-3">Replies within 24 hours</span></li>
+                        </ul>
+                        <div class="foot-badge">
+                            <span class="foot-status-dot" aria-hidden="true"></span>
+                            <span><span class="foot-badge-cap text-caption">Availability</span><strong class="text-body-3">Open to freelance &amp; full-time</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="foot-divider"></div>
+
+                <div class="foot-bottom">
+                    <p class="text-nocopy text-caption">&copy; 2026 Shivam Thakur &middot; Full Stack Developer</p>
+                    <p class="foot-bottom-mid text-caption">Based in Agra, India &middot; working worldwide</p>
+                    <div class="foot-meta">
+                        <a href="/sitemap.xml" class="text-caption">Sitemap</a>
+                        <a href="#" class="text-caption go-top">Back to top</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </main>
+
+    <script defer src="../assets/js/jquery.min.js"></script>
+    <script defer src="../assets/js/bootstrap.min.js"></script>
+    <script defer src="../assets/js/jquery.nice-select.min.js"></script>
+    <script defer src="../assets/js/jquery-validate.js"></script>
+    <script defer src="../assets/js/swiper-bundle.min.js"></script>
+    <script defer src="../assets/js/carousel.js"></script>
+    <script defer src="../assets/js/infinityslide.js"></script>
+    <script defer src="../assets/js/ScrollSmooth.js"></script>
+    <script defer src="../assets/js/gsap.min.js"></script>
+    <script defer src="../assets/js/SplitText.min.js"></script>
+    <script defer src="../assets/js/ScrollTrigger.min.js"></script>
+    <script defer src="../assets/js/ScrollToPlugin.min.js"></script>
+    <script defer src="../assets/js/gsapAnimation.js"></script>
+    <script defer src="../assets/js/countto.js"></script>
+    <script defer src="../assets/js/animation-change-text.js"></script>
+    <script defer src="../assets/js/main.js"></script>
+    <script defer src="../assets/js/highlight.min.js"></script>
+    <script>document.addEventListener("DOMContentLoaded", function () { hljs.highlightAll(); });</script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav d-lg-none">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><span class="tool-tip">Home</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><span class="tool-tip">About</span></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><span class="tool-tip">Cases</span></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><span class="tool-tip">Services</span></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><span class="tool-tip">Blog</span></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><span class="tool-tip">Learn</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><span class="tool-tip">Contact</span></a></li>
+        </ul>
+    </div>
+    <!-- /Mobile Bottom Navigation Bar -->
+    <!-- Floating Contact Buttons -->
+    <div class="float-contact">
+        <a href="#" class="float-btn float-top go-top" aria-label="Back to top"><i class="icon icon-arrow-top" aria-hidden="true"></i></a>
+        <a href="https://wa.me/918958394972" class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        </a>
+        <a href="tel:+918958394972" class="float-btn float-call" aria-label="Call us">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.53 15.53 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></svg>
+        </a>
+    </div>
+    <!-- /Floating Contact Buttons -->
+    <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    </script>
+</body>
+
+</html>

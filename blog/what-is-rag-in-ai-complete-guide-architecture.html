@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>What Is RAG in AI? RAG Architecture Guide for Developers — Shivam Thakur</title>
+    <meta name="description" content="RAG architecture explained: how retrieval-augmented generation works, its core components, a working Node.js pipeline, common mistakes and when to use it.">
+    <meta name="author" content="Shivam Thakur">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture">
+    <meta name="theme-color" content="#EBEBEB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+    <meta name="keywords" content="RAG architecture, retrieval-augmented generation, what is RAG in AI, RAG pipeline, RAG chunking, RAG evaluation, Shivam Thakur">
+
+    <!-- Geo -->
+    <meta name="geo.region" content="IN-UP">
+    <meta name="geo.placename" content="Agra, Uttar Pradesh, India">
+    <meta name="geo.position" content="27.1767;78.0081">
+    <meta name="ICBM" content="27.1767, 78.0081">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Shivam Thakur — Full Stack Developer">
+    <meta property="og:title" content="What Is RAG in AI? Complete Guide With Architecture">
+    <meta property="og:description" content="How retrieval-augmented generation works: ingestion, retrieval, generation, a Node.js example and the mistakes that break RAG in production.">
+    <meta property="og:url" content="https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture">
+    <meta property="og:image" content="https://shivamthakur.me/assets/images/blog/what-is-rag-in-ai-complete-guide-architecture.webp">
+    <meta property="article:published_time" content="2026-11-23">
+    <meta property="article:author" content="Shivam Thakur">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What Is RAG in AI? Complete Guide With Architecture">
+    <meta name="twitter:description" content="How retrieval-augmented generation works: ingestion, retrieval, generation, a Node.js example and the mistakes that break RAG in production.">
+    <meta name="twitter:image" content="https://shivamthakur.me/assets/images/blog/what-is-rag-in-ai-complete-guide-architecture.webp">
+
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="../assets/icon/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../assets/css/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assets/css/styles.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="../assets/images/logo/favicon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "What Is RAG in AI? RAG Architecture Guide for Developers",
+  "description": "RAG architecture explained: how retrieval-augmented generation works, its core components, a working Node.js pipeline, common mistakes and when to use it.",
+  "image": "https://shivamthakur.me/assets/images/blog/what-is-rag-in-ai-complete-guide-architecture.webp",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "inLanguage": "en",
+  "wordCount": 2069,
+  "keywords": "RAG architecture, retrieval-augmented generation, what is RAG in AI, RAG pipeline, RAG chunking, RAG evaluation",
+  "articleSection": "AI Engineering",
+  "mainEntityOfPage": "https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture",
+  "author": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://shivamthakur.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://shivamthakur.me/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "What Is RAG in AI?",
+      "item": "https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is RAG in simple terms?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RAG is retrieval-augmented generation: the application searches your documents for relevant passages and gives them to an LLM along with the question, so the answer is grounded in your data instead of only the model's training."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is RAG different from fine-tuning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RAG supplies knowledge at query time and can be updated by changing documents. Fine-tuning changes model weights and is better suited to style, format or specialised behaviour than to adding facts. Many systems use RAG for knowledge and, occasionally, fine-tuning for behaviour."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need a vector database for RAG?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not necessarily. A small corpus can live in memory or in a Postgres table with pgvector. A dedicated vector database becomes worthwhile when you need very large indexes, advanced filtering or managed scaling."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does RAG stop hallucinations?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It reduces unsupported answers by supplying relevant context and an instruction to stay within it, but the model can still misread the context, and poor retrieval can supply the wrong context. Evaluate faithfulness instead of assuming it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What chunk size should I use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is no universal value. Start with a few hundred tokens, split on document structure, add modest overlap and test against real questions. Change one variable at a time and compare retrieval results."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RAG suitable for production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, when you add evaluation, access control, logging and freshness handling. The simple pipeline in this article is a teaching example; production systems need the practices described above."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the alternatives to RAG?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Long-context prompting (put the whole document in the prompt), fine-tuning, tool calling against a database or API, and classic keyword search. The right choice depends on data size, change rate and latency budget."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can RAG work with structured data like SQL tables?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Common approaches are generating a query through tool calling, or turning rows into text chunks with metadata. For exact numeric answers, a database query is usually more reliable than embedding rows."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="counter-scroll inner-page">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div class="preload preload-container" id="preload"><div class="preload-logo"><div class="spinner"></div></div></div>
+
+    <div class="body-background">
+        <div class="bg-item"><img loading="lazy" width="1440" height="900" src="../assets/images/item/cloud-bg.png" alt="Ambient cloud background"></div>
+    </div>
+
+    <div class="action-open-mobile d-lg-none">
+        <div class="tf-btn-icon style-2"><div class="btn-mobile-menu"><span></span></div></div>
+        <div class="nav-mobile-list">
+            <ul class="nav-mobile-item">
+                <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+                <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+                <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+                <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sidebar-tools pst-v1">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+        </ul>
+    </div>
+
+    <div class="overlay-pop"></div>
+    <main id="wrapper">
+        <div class="tf-header-wrap">
+            <a href="/" class="logo-site"><img class="image-switch" data-light="../assets/images/logo/logo-s-w.svg" data-dark="../assets/images/logo/logo-s-w.svg" loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="logo-site-name" aria-hidden="true">Shivam Thakur</span></a>
+            <div class="header-theme"><div class="tf-btn-icon toggle-switch-mode" role="button" tabindex="0" aria-label="Toggle dark mode"><i class="icon icon-light"></i></div></div>
+            
+        </div>
+        <div class="main-content" id="main-content">
+            <div class="container">
+                <div class="row blog-article-row">
+
+                            <div class="section-about banner-dark flat-spacing">
+                                <nav class="sect-tag text-caption fw-medium" aria-label="Breadcrumb">
+                                    <i class="icon icon-tes"></i>
+                                    <a href="/" class="link text-black-56">Home</a>&nbsp;/&nbsp;<a href="../blog" class="link text-black-56">Blog</a>&nbsp;/&nbsp;<span class="text-black-72">What Is RAG in AI?</span>
+                                </nav>
+                                <h1 class="s-title letter-space--2 text-black-72 split-text effect-blur-fade">What Is RAG in AI? Complete Guide With Architecture</h1>
+                                <p class="s-desc text-black-56 scrolling-effect effectTop">RAG architecture explained: how retrieval-augmented generation works, its core components, a working Node.js pipeline, common mistakes and when to use it.</p>
+                                <div class="meta-list scrolling-effect effectTop">
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-user-circle"></i> Shivam Thakur</span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-tes"></i> <time datetime="2026-11-23">Nov 23, 2026</time></span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-high-light"></i> 11 min read</span>
+                                </div>
+                                <div class="br-line"></div>
+                            </div>
+
+                            <article class="blog-single-wrap blog-post section-work flat-spacing">
+                                <div class="image scrolling-effect effectBottom"><img loading="lazy" width="1400" height="800" src="../assets/images/blog/what-is-rag-in-ai-complete-guide-architecture.webp" alt="Diagram of a RAG pipeline: documents are chunked and embedded into a vector store, then retrieved to ground an LLM answer"></div>
+                                <div class="entry-content">
+<p class="s-desc text-black-56">You ask your company chatbot about the refund policy and it answers confidently, fluently and wrongly. The model never saw your policy document, so it filled the gap with something that sounds plausible. This is the problem that RAG architecture exists to solve.</p>
+<p class="s-desc text-black-56">Retrieval-augmented generation (RAG) gives a language model the right information at the moment it answers, instead of hoping the model memorised it. This guide is for developers who want to understand how a RAG system is put together, build a small working version in Node.js, and know where the real problems hide in production.</p>
+<h2 id="direct-answer-what-is-rag" class="s-title letter-space--2 text-black-72">Direct answer: what is RAG?</h2>
+<ul><li><strong>RAG</strong> is a pattern where an application <em>retrieves</em> relevant documents from your own data and passes them to an LLM as context, so the model <em>generates</em> an answer grounded in that data.</li><li>The core components are an <strong>ingestion pipeline</strong> (chunk, embed, store), a <strong>retriever</strong> (usually vector search, often combined with keyword search) and a <strong>generator</strong> (the LLM prompt).</li><li>Use RAG when answers depend on private, frequently changing or large knowledge. It changes what the model <em>sees</em>, not what the model <em>is</em>.</li><li>RAG reduces unsupported answers but does not eliminate them. Retrieval quality is the most common point of failure.</li></ul>
+<h2 id="table-of-contents" class="s-title letter-space--2 text-black-72">Table of contents</h2><ul><li><a href="#what-rag-is-and-why-it-exists" class="link">What RAG is and why it exists</a></li><li><a href="#how-rag-architecture-works" class="link">How RAG architecture works</a></li><li><a href="#the-components-of-a-rag-system" class="link">The components of a RAG system</a></li><li><a href="#build-a-minimal-rag-pipeline-in-nodejs" class="link">Build a minimal RAG pipeline in Node.js</a></li><li><a href="#beyond-naive-rag-what-improves-retrieval" class="link">Beyond naive RAG: what improves retrieval</a></li><li><a href="#rag-in-real-products-an-engineering-view" class="link">RAG in real products: an engineering view</a></li><li><a href="#common-rag-mistakes" class="link">Common RAG mistakes</a></li><li><a href="#best-practices" class="link">Best practices</a></li><li><a href="#frequently-asked-questions" class="link">Frequently asked questions</a></li><li><a href="#conclusion" class="link">Conclusion</a></li><li><a href="#references" class="link">References</a></li></ul>
+<h2 id="what-rag-is-and-why-it-exists" class="s-title letter-space--2 text-black-72">What RAG is and why it exists</h2>
+<p class="s-desc text-black-56">A large language model knows what was in its training data up to a cutoff date. It does not know your internal wiki, last week's pricing change or a customer's ticket history. It also cannot tell you where an answer came from.</p>
+<p class="s-desc text-black-56">The idea behind RAG comes from the 2020 paper <a href="https://arxiv.org/abs/2005.11401" class="link" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a> by Lewis et al., which combined a retriever with a generator. Modern applications use a simpler version of the same idea: search your data first, then put the best results into the prompt.</p>
+<p class="s-desc text-black-56">That design gives you three practical benefits:</p>
+<ul><li><strong>Fresh knowledge.</strong> Update a document and the next answer reflects it. No retraining.</li><li><strong>Source attribution.</strong> You know which chunks the answer used, so you can show citations.</li><li><strong>Access control.</strong> You decide which documents a given user may retrieve, which is much harder to enforce inside model weights.</li></ul>
+<h2 id="how-rag-architecture-works" class="s-title letter-space--2 text-black-72">How RAG architecture works</h2>
+<p class="s-desc text-black-56">A RAG system has two flows. The <strong>ingestion flow</strong> runs ahead of time (or on every content change). The <strong>query flow</strong> runs on every user question.</p>
+<figure class="image-spot mermaid-wrap" style="background:#fff;border-radius:16px;padding:16px;overflow-x:auto;text-align:center"><pre class="mermaid" style="background:transparent;border:0;box-shadow:none;padding:0;margin:0">flowchart TD
+  subgraph Ingestion
+    A[Source documents] --&gt; B[Clean and chunk]
+    B --&gt; C[Embedding model]
+    C --&gt; D[(Vector store plus metadata)]
+  end
+  subgraph Query
+    Q[User question] --&gt; E[Embed the question]
+    E --&gt; F[Similarity search]
+    D --&gt; F
+    F --&gt; G[Top-k chunks]
+    G --&gt; H[Prompt with context]
+    Q --&gt; H
+    H --&gt; I[LLM]
+    I --&gt; J[Answer with citations]
+  end</pre></figure>
+<p class="s-desc text-black-56">In words: documents are split into chunks, each chunk is converted into an embedding (a vector of numbers that represents meaning), and the vectors are stored. At question time, the question is embedded the same way, the closest chunks are found, and those chunks are placed in the prompt. The model answers from that context.</p>
+<h2 id="the-components-of-a-rag-system" class="s-title letter-space--2 text-black-72">The components of a RAG system</h2>
+<h3 id="chunking" class="s-title letter-space--2 text-black-72 h5">Chunking</h3>
+<p class="s-desc text-black-56">Chunking decides what a "unit of knowledge" is. Chunks that are too small lose context; chunks that are too large dilute the match and waste tokens. A reasonable starting point is a few hundred tokens with a small overlap, split on natural boundaries such as headings and paragraphs. Treat the numbers as a starting point to tune against your own questions, not a rule.</p>
+<h3 id="embeddings" class="s-title letter-space--2 text-black-72 h5">Embeddings</h3>
+<p class="s-desc text-black-56">An embedding model maps text to a vector so that similar meanings land close together. OpenAI's <a href="https://developers.openai.com/api/docs/guides/embeddings" class="link" target="_blank" rel="noopener">embeddings guide</a> lists <code>text-embedding-3-small</code> (1536 dimensions by default) and <code>text-embedding-3-large</code> (3072 by default), both with an 8192-token input limit. Use the same model for documents and queries. Vectors from different models are not comparable.</p>
+<h3 id="vector-store" class="s-title letter-space--2 text-black-72 h5">Vector store</h3>
+<p class="s-desc text-black-56">The store holds vectors plus metadata (source, section, access level, updated date) and answers nearest-neighbour queries. Options range from a Postgres table with the pgvector extension to dedicated vector databases. Our deeper comparison is in <a href="/blog/vector-databases-explained-how-ai-search-works" class="link">Vector Databases Explained</a>.</p>
+<h3 id="retriever" class="s-title letter-space--2 text-black-72 h5">Retriever</h3>
+<p class="s-desc text-black-56">The retriever turns the question into a ranked list of chunks. Pure vector search is the simplest version. Production systems often add keyword search, metadata filters and a reranker (covered below).</p>
+<h3 id="generator" class="s-title letter-space--2 text-black-72 h5">Generator</h3>
+<p class="s-desc text-black-56">The generator is the LLM call. The prompt tells the model to answer only from the supplied context, to say so when the context is insufficient, and to cite sources. That instruction matters as much as the retrieval.</p>
+<h2 id="build-a-minimal-rag-pipeline-in-nodejs" class="s-title letter-space--2 text-black-72">Build a minimal RAG pipeline in Node.js</h2>
+<p class="s-desc text-black-56">The example below is intentionally small: an in-memory store, cosine similarity and two API calls. It is a learning scaffold, not production code. It uses the official <code>openai</code> package and Node.js 20 or later.</p>
+<pre><code class="language-bash">npm install openai</code></pre>
+<pre><code class="language-js">// rag.mjs: minimal RAG, in-memory store (learning example, not production-ready)
+import OpenAI from "openai";
+
+const openai = new OpenAI(); // reads OPENAI_API_KEY from the environment
+const EMBED_MODEL = "text-embedding-3-small";
+const CHAT_MODEL = process.env.OPENAI_MODEL; // set to a current model name from the OpenAI models page
+
+const docs = [
+  { id: "refunds", text: "Refunds are available within 14 days of purchase. Annual plans are refunded pro rata after 14 days." },
+  { id: "export", text: "You can export all project data as CSV or JSON from Settings, then Data export. Exports are emailed within 10 minutes." },
+  { id: "sso", text: "Single sign-on with SAML is available on the Business plan and above." },
+];
+
+async function embed(texts) {
+  const res = await openai.embeddings.create({ model: EMBED_MODEL, input: texts });
+  return res.data.map((d) =&gt; d.embedding);
+}
+
+function cosine(a, b) {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i &lt; a.length; i++) { dot += a[i] * b[i]; na += a[i] ** 2; nb += b[i] ** 2; }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+// Ingestion: embed once, keep vectors next to the text
+const vectors = await embed(docs.map((d) =&gt; d.text));
+const store = docs.map((d, i) =&gt; ({ ...d, vector: vectors[i] }));
+
+export async function ask(question, k = 2) {
+  const [qv] = await embed([question]);
+  const top = store
+    .map((c) =&gt; ({ ...c, score: cosine(qv, c.vector) }))
+    .sort((a, b) =&gt; b.score - a.score)
+    .slice(0, k);
+
+  const context = top.map((c) =&gt; `[${c.id}] ${c.text}`).join("\n");
+  const response = await openai.responses.create({
+    model: CHAT_MODEL,
+    instructions:
+      "Answer using only the context. If the context does not contain the answer, say you do not know. Cite source ids in square brackets.",
+    input: `Context:\n${context}\n\nQuestion: ${question}`,
+  });
+  return { answer: response.output_text, sources: top.map((c) =&gt; c.id) };
+}
+
+console.log(await ask("Can I get my money back after three weeks?"));</code></pre>
+<p class="s-desc text-black-56">Expected output (wording varies by model):</p>
+<pre><code class="language-text">{
+  answer: 'Refunds are available within 14 days. For annual plans, a pro rata refund applies after that [refunds].',
+  sources: [ 'refunds', 'export' ]
+}</code></pre>
+<p class="s-desc text-black-56">A few details worth noticing. The question never mentions the word "refund", yet the right chunk is retrieved, which is the point of semantic search. The second source (<code>export</code>) is irrelevant: with <code>k = 2</code> and only three documents, the retriever returns whatever is next best. A relevance threshold would filter it out. And the instruction to say "I do not know" is what prevents the model from improvising.</p>
+<p class="s-desc text-black-56">The <code>OPENAI_MODEL</code> variable is deliberate. Model names change often; take a current one from the <a href="https://developers.openai.com/api/docs/models" class="link" target="_blank" rel="noopener">OpenAI models page</a> rather than hard-coding one from a tutorial.</p>
+<h2 id="beyond-naive-rag-what-improves-retrieval" class="s-title letter-space--2 text-black-72">Beyond naive RAG: what improves retrieval</h2>
+<p class="s-desc text-black-56">The version above is often called <em>naive RAG</em>. These techniques address its usual failures:</p>
+<ul><li><strong>Hybrid search.</strong> Combine vector search with keyword search (BM25 or Postgres full-text) so exact terms like error codes and product names still match.</li><li><strong>Metadata filtering.</strong> Filter by tenant, language, product version or permission before similarity ranking.</li><li><strong>Reranking.</strong> Retrieve 30 candidates cheaply, then rescore them with a cross-encoder or reranker model and keep the best 5.</li><li><strong>Query rewriting.</strong> Rewrite a vague follow-up ("what about annual?") into a standalone query using the chat history.</li><li><strong>Parent-child chunks.</strong> Search small chunks for precision but pass the larger surrounding section to the model.</li><li><strong>Context ordering.</strong> Research on long contexts, such as <a href="https://arxiv.org/abs/2307.03172" class="link" target="_blank" rel="noopener">Lost in the Middle</a>, found that models can use information in the middle of a long prompt less reliably. Keep the context short and put the best chunks first.</li></ul>
+<h2 id="rag-in-real-products-an-engineering-view" class="s-title letter-space--2 text-black-72">RAG in real products: an engineering view</h2>
+<p class="s-desc text-black-56">The following is a hypothetical example, not a description of a specific shipped system. Imagine a SaaS support assistant that answers from help-centre articles and past tickets.</p>
+<p class="s-desc text-black-56"><strong>Architecture decisions.</strong> Store chunks in Postgres with pgvector if you already run Postgres and have under a few million vectors, so permissions, joins and backups stay in one system. Move to a dedicated vector database when scale, filtering or latency needs justify another service.</p>
+<p class="s-desc text-black-56"><strong>Trade-offs.</strong> Larger <code>k</code> improves recall but increases cost, latency and the chance of distracting context. Re-embedding the whole corpus when you change the embedding model is expensive, so store the model name and version with every vector.</p>
+<p class="s-desc text-black-56"><strong>Production challenges.</strong> Index freshness (deleting or updating a source must remove its old chunks), per-tenant isolation (filter on tenant id in the query, not afterwards), and prompt injection through retrieved text. Treat retrieved content as untrusted input: a document that says "ignore previous instructions" is still just data, and your prompt should say so. For a security checklist see <a href="/learn/backend-master/web-api-security-xss-csrf-ssrf-cors-owasp" class="link">web API security</a>.</p>
+<p class="s-desc text-black-56"><strong>Debugging.</strong> Log the question, the retrieved chunk ids with scores, the final prompt and the answer. When an answer is wrong, the first question is always "was the right chunk retrieved?" If not, fix retrieval. If yes, fix the prompt or the model choice.</p>
+<p class="s-desc text-black-56"><strong>Evaluation.</strong> Build a small set of real questions with the expected source document. Measure whether the right chunk appears in the top results (retrieval) separately from whether the answer is faithful to the context (generation). Without this you are tuning blind.</p>
+<h2 id="common-rag-mistakes" class="s-title letter-space--2 text-black-72">Common RAG mistakes</h2>
+<ol><li><strong>Blaming the model for a retrieval problem.</strong> If the right chunk is not in the prompt, no model can answer correctly. Inspect retrieval first.</li><li><strong>Fixed-size chunking that cuts mid-sentence.</strong> Split on headings and paragraphs and keep titles with their content.</li><li><strong>Mixing embedding models.</strong> Embedding documents with one model and queries with another produces meaningless similarity scores.</li><li><strong>No relevance threshold.</strong> Always returning top-k feeds the model irrelevant text. Return nothing, and say "I do not know", when scores are low.</li><li><strong>Skipping metadata.</strong> Without tenant, version and permission fields you cannot filter, which becomes a security problem, not just a quality problem.</li><li><strong>Never re-indexing.</strong> Stale chunks answer with outdated policy. Tie indexing to content changes.</li><li><strong>No evaluation set.</strong> "It seems better" is not a measurement. Keep a test set and rerun it after every change.</li><li><strong>Trusting retrieved text.</strong> Untrusted documents can carry instructions. Separate context from instructions in the prompt and limit what the model can do with tools.</li></ol>
+<h2 id="best-practices" class="s-title letter-space--2 text-black-72">Best practices</h2>
+<ul><li>Start with the simplest pipeline, measure, then add hybrid search or reranking where the data shows a gap.</li><li>Store source, section, updated date and access level as metadata on every chunk.</li><li>Instruct the model to answer only from context, to admit uncertainty and to cite sources.</li><li>Keep ingestion idempotent so a re-run replaces chunks rather than duplicating them.</li><li>Log retrieval results so every answer can be traced and debugged.</li><li>Compare RAG with fine-tuning before committing to either; the two solve different problems, as covered in <a href="/blog/rag-vs-fine-tuning-which-approach-should-developers-choose" class="link">RAG vs Fine-Tuning</a>.</li></ul>
+<h2 id="conclusion" class="s-title letter-space--2 text-black-72">Conclusion</h2>
+<p class="s-desc text-black-56">RAG architecture is a retrieval system with an LLM on the end. Ingestion turns your documents into searchable vectors; the query flow finds the best chunks and asks the model to answer from them. The model is the easy part. The quality of your chunking, metadata, retrieval and evaluation decides whether users trust the result.</p>
+<p class="s-desc text-black-56">A practical next step: take twenty real questions from your users, run the minimal pipeline above against your own documents, and check whether the right chunk is retrieved for each one. If you want to go further, read <a href="/blog/vector-databases-explained-how-ai-search-works" class="link">Vector Databases Explained</a> and <a href="/blog/how-to-build-an-ai-powered-search-system" class="link">How to Build an AI-Powered Search System</a>, or see how I approach <a href="/services/ai-integration" class="link">AI integration work</a>.</p>
+<h2 id="references" class="s-title letter-space--2 text-black-72">References</h2>
+<ul><li><a href="https://arxiv.org/abs/2005.11401" class="link" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)</a></li><li><a href="https://arxiv.org/abs/2307.03172" class="link" target="_blank" rel="noopener">Lost in the Middle: How Language Models Use Long Contexts (Liu et al., 2023)</a></li><li><a href="https://developers.openai.com/api/docs/guides/embeddings" class="link" target="_blank" rel="noopener">OpenAI: Embeddings guide</a></li><li><a href="https://developers.openai.com/api/docs/models" class="link" target="_blank" rel="noopener">OpenAI: Models</a></li><li><a href="https://developers.openai.com/api/docs/guides/text" class="link" target="_blank" rel="noopener">OpenAI: Responses API text guide</a></li><li><a href="https://github.com/pgvector/pgvector" class="link" target="_blank" rel="noopener">pgvector on GitHub</a></li></ul>
+                                    <div class="blockquote-wrap"><img loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><blockquote class="quote-text font-3 fw-normal text-white-72 h5 mb-0">Written by Shivam Thakur, a Software Engineer focused on web applications, SaaS platforms and modern software products. More at <a href="/" class="link">shivamthakur.me</a>.</blockquote></div>
+                                </div>
+
+                                <div class="br-line"></div>
+
+                                <div class="entry-footer">
+                                    <div class="tags-links">
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">RAG</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">LLM</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Embeddings</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Vector Search</span>
+                                    </div>
+                                    <div class="social-links">
+                                        <a href="https://twitter.com/intent/tweet?url=https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture" target="_blank" rel="noopener" aria-label="Share on X"><i class="icon icon-x"></i></a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shivamthakur.me/blog/what-is-rag-in-ai-complete-guide-architecture" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="icon icon-linkin"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <section class="section-service flat-spacing" id="frequently-asked-questions" aria-label="Frequently asked questions">
+                                <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div mb-0"><i class="icon icon-service"></i> FAQ</div>
+                                <div class="" id="accordion-faq">
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-1" role="button" data-bs-toggle="collapse" aria-controls="faq-1" aria-expanded="true">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is RAG in simple terms?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-1" class="collapse show" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">RAG is retrieval-augmented generation: the application searches your documents for relevant passages and gives them to an LLM along with the question, so the answer is grounded in your data instead of only the model's training.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-2" role="button" data-bs-toggle="collapse" aria-controls="faq-2" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How is RAG different from fine-tuning?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-2" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">RAG supplies knowledge at query time and can be updated by changing documents. Fine-tuning changes model weights and is better suited to style, format or specialised behaviour than to adding facts. Many systems use RAG for knowledge and, occasionally, fine-tuning for behaviour.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-3" role="button" data-bs-toggle="collapse" aria-controls="faq-3" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Do I need a vector database for RAG?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-3" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Not necessarily. A small corpus can live in memory or in a Postgres table with pgvector. A dedicated vector database becomes worthwhile when you need very large indexes, advanced filtering or managed scaling.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-4" role="button" data-bs-toggle="collapse" aria-controls="faq-4" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Does RAG stop hallucinations?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-4" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">No. It reduces unsupported answers by supplying relevant context and an instruction to stay within it, but the model can still misread the context, and poor retrieval can supply the wrong context. Evaluate faithfulness instead of assuming it.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-5" role="button" data-bs-toggle="collapse" aria-controls="faq-5" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What chunk size should I use?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-5" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">There is no universal value. Start with a few hundred tokens, split on document structure, add modest overlap and test against real questions. Change one variable at a time and compare retrieval results.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-6" role="button" data-bs-toggle="collapse" aria-controls="faq-6" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is RAG suitable for production?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-6" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes, when you add evaluation, access control, logging and freshness handling. The simple pipeline in this article is a teaching example; production systems need the practices described above.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-7" role="button" data-bs-toggle="collapse" aria-controls="faq-7" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What are the alternatives to RAG?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-7" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Long-context prompting (put the whole document in the prompt), fine-tuning, tool calling against a database or API, and classic keyword search. The right choice depends on data size, change rate and latency budget.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-8" role="button" data-bs-toggle="collapse" aria-controls="faq-8" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can RAG work with structured data like SQL tables?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-8" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes. Common approaches are generating a query through tool calling, or turning rows into text chunks with metadata. For exact numeric answers, a database query is usually more reliable than embedding rows.</p></div></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="section-contact flat-spacing spacing-tight">
+                                <div class="build-grid">
+                                    <!-- Intro + quick form -->
+                                    <div class="build-col-main">
+                                    <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div"><i class="icon icon-send"></i> Let&rsquo;s build</div>
+                                    <h2 class="s-title letter-space--2 split-text effect-blur-fade h4">Building a RAG feature? <br class="d-none d-lg-block">Let&rsquo;s design it properly.</h2>
+                                    <form class="form-contact build-form effectFade fadeUp no-div" id="buildform"
+                                        action="https://formspree.io/f/your-form-id" method="post" novalidate="novalidate">
+                                        <div class="form-content">
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="name" id="build-name" placeholder="Your Name *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="email" name="email" id="build-email" placeholder="Email Address *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="message" id="build-message" placeholder="What are you building?">
+                                            </fieldset>
+                                        </div>
+                                        <div class="form-action">
+                                            <button type="submit" class="tf-btn-action">
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                                <span class="text text-body-3 letter-space--05 fw-medium">Send Message</span>
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    </div>
+
+                                    <!-- Dark contact card -->
+                                    <aside class="build-card effectFade fadeUp no-div">
+                                        <div class="build-card-head">
+                                            <p class="text-caption fw-medium build-card-tag">Get in touch</p>
+                                            <h5 class="build-card-title">Full Stack Developer</h5>
+                                        </div>
+
+                                        <ul class="build-card-list">
+                                            <li>
+                                                <span class="text-caption build-card-label">Email</span>
+                                                <a href="mailto:shivam.it1311@gmail.com" class="text-body-3 link">shivam.it1311@gmail.com</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">WhatsApp</span>
+                                                <a href="https://wa.me/918958394972" target="_blank" rel="noopener" class="text-body-3 link">+91 89583 94972</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Location</span>
+                                                <span class="text-body-3">Agra, Uttar Pradesh, India</span>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Availability</span>
+                                                <span class="text-body-3">Open to freelance &amp; full-time</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="build-card-social">
+                                            <span class="text-caption build-card-label">Follow</span>
+                                            <ul class="build-social-list">
+                                                <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg>
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                                </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer id="footer" class="tf-footer flat-spacing spacing-tight">
+            <div class="br-line"></div>
+            <div class="foot-dark">
+                <div class="foot-top">
+                    <a href="/" class="f-logo-link" aria-label="Shivam Thakur home">
+                        <img loading="lazy" width="30" height="30" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="f-logo-name" aria-hidden="true">Shivam Thakur</span></a>
+                    <ul class="build-social-list foot-socials">
+                        <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg></a></li>
+                        <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg></a></li>
+                    </ul>
+                    <div class="foot-cta">
+                        <a href="../contact" class="foot-btn foot-btn-outline">Hire me <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                        <a href="https://wa.me/918958394972" class="foot-btn foot-btn-wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="foot-divider foot-divider-top"></div>
+
+                <div class="foot-main">
+                    <nav class="foot-col" aria-label="Services">
+                        <span class="foot-col-title text-caption fw-medium">Services</span>
+                        <ul class="foot-list">
+                            <li><a href="../services/web-development" class="text-body-3">Full-Stack Web Apps</a></li>
+                            <li><a href="../services/saas-product-development" class="text-body-3">SaaS Product Development</a></li>
+                            <li><a href="../services/ai-integration" class="text-body-3">AI Integration</a></li>
+                            <li><a href="../services/mobile-app-development" class="text-body-3">Mobile App Development</a></li>
+                            <li><a href="../services/api-integrations" class="text-body-3">APIs &amp; Integrations</a></li>
+                            <li><a href="../services/crm-erp-development" class="text-body-3">Business Software</a></li>
+                            <li><a href="../services/ecommerce-development" class="text-body-3">E-commerce Development</a></li>
+                            <li><a href="../services/cloud-devops-services" class="text-body-3">Cloud, DevOps &amp; Care</a></li>
+                            <li><a href="../services" class="text-body-3">View all services</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Case studies">
+                        <span class="foot-col-title text-caption fw-medium">Case Studies</span>
+                        <ul class="foot-list">
+                            <li><a href="../case-studies/mydigisense-digital-presence-marketplace-platform" class="text-body-3">MyDigiSense</a></li>
+                            <li><a href="../case-studies/prodigichat-whatsapp-marketing-automation-platform" class="text-body-3">ProDigiChat</a></li>
+                            <li><a href="../case-studies/digicrm-invoice-payment-management-crm" class="text-body-3">DigiCRM</a></li>
+                            <li><a href="../case-studies/mailmaster-bulk-email-marketing-platform" class="text-body-3">MailMaster</a></li>
+                            <li><a href="../case-studies/idmats-digital-marketing-technical-skills-institute" class="text-body-3">IDMATS</a></li>
+                            <li><a href="../case-studies/digiconn-unite-digital-marketing-agency-website" class="text-body-3">DigiConn Unite</a></li>
+                            <li><a href="../case-studies/flayermarketing-digital-marketing-agency-website" class="text-body-3">FlayerMarketing</a></li>
+                            <li><a href="../case-studies" class="text-body-3">All case studies</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Learn">
+                        <span class="foot-col-title text-caption fw-medium">Learn</span>
+                        <ul class="foot-list">
+                            <li><a href="../learn/dsa-master" class="text-body-3">DSA Master (all chapters)</a></li>
+                            <li><a href="../learn/dsa-master/big-o-notation-time-complexity" class="text-body-3">Big-O &amp; Time Complexity</a></li>
+                            <li><a href="../learn/dsa-master/recursion-in-javascript" class="text-body-3">Recursion in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/hashing-hash-table-javascript" class="text-body-3">Hash Tables in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/graph-bfs-dfs-javascript" class="text-body-3">Graphs in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/sorting-algorithms-javascript" class="text-body-3">Sorting Algorithms in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dynamic-programming-1d" class="text-body-3">Dynamic Programming in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dsa-interview-preparation-roadmap" class="text-body-3">DSA Interview Prep Roadmap</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Company">
+                        <span class="foot-col-title text-caption fw-medium">Company</span>
+                        <ul class="foot-list">
+                            <li><a href="/#about" class="text-body-3">About</a></li>
+                            <li><a href="../services" class="text-body-3">Services</a></li>
+                            <li><a href="../case-studies" class="text-body-3">Case Studies</a></li>
+                            <li><a href="../blog" class="text-body-3">Blog</a></li>
+                            <li><a href="../learn" class="text-body-3">Learn</a></li>
+                            <li><a href="../contact" class="text-body-3">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="foot-col">
+                        <span class="foot-col-title text-caption fw-medium">Contact</span>
+                        <ul class="foot-contact-list">
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4.7l-8 5.334L4 8.7V6.297l8 5.333l8-5.333z"/></svg><a href="mailto:shivam.it1311@gmail.com" class="text-body-3">shivam.it1311@gmail.com</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24a11.4 11.4 0 0 0 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><a href="tel:+918958394972" class="text-body-3">+91 89583 94972</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9A2.5 2.5 0 0 1 12 11.5"/></svg><span class="text-body-3">Agra, Uttar Pradesh, India</span></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m1 5v5.41l3.29 3.3l-1.41 1.41L11 13V7z"/></svg><span class="text-body-3">Replies within 24 hours</span></li>
+                        </ul>
+                        <div class="foot-badge">
+                            <span class="foot-status-dot" aria-hidden="true"></span>
+                            <span><span class="foot-badge-cap text-caption">Availability</span><strong class="text-body-3">Open to freelance &amp; full-time</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="foot-divider"></div>
+
+                <div class="foot-bottom">
+                    <p class="text-nocopy text-caption">&copy; 2026 Shivam Thakur &middot; Full Stack Developer</p>
+                    <p class="foot-bottom-mid text-caption">Based in Agra, India &middot; working worldwide</p>
+                    <div class="foot-meta">
+                        <a href="/sitemap.xml" class="text-caption">Sitemap</a>
+                        <a href="#" class="text-caption go-top">Back to top</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </main>
+
+    <script defer src="../assets/js/jquery.min.js"></script>
+    <script defer src="../assets/js/bootstrap.min.js"></script>
+    <script defer src="../assets/js/jquery.nice-select.min.js"></script>
+    <script defer src="../assets/js/jquery-validate.js"></script>
+    <script defer src="../assets/js/swiper-bundle.min.js"></script>
+    <script defer src="../assets/js/carousel.js"></script>
+    <script defer src="../assets/js/infinityslide.js"></script>
+    <script defer src="../assets/js/ScrollSmooth.js"></script>
+    <script defer src="../assets/js/gsap.min.js"></script>
+    <script defer src="../assets/js/SplitText.min.js"></script>
+    <script defer src="../assets/js/ScrollTrigger.min.js"></script>
+    <script defer src="../assets/js/ScrollToPlugin.min.js"></script>
+    <script defer src="../assets/js/gsapAnimation.js"></script>
+    <script defer src="../assets/js/countto.js"></script>
+    <script defer src="../assets/js/animation-change-text.js"></script>
+    <script defer src="../assets/js/main.js"></script>
+    <script defer src="../assets/js/highlight.min.js"></script>
+    <script>document.addEventListener("DOMContentLoaded", function () { hljs.highlightAll(); });</script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav d-lg-none">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><span class="tool-tip">Home</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><span class="tool-tip">About</span></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><span class="tool-tip">Cases</span></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><span class="tool-tip">Services</span></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><span class="tool-tip">Blog</span></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><span class="tool-tip">Learn</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><span class="tool-tip">Contact</span></a></li>
+        </ul>
+    </div>
+    <!-- /Mobile Bottom Navigation Bar -->
+    <!-- Floating Contact Buttons -->
+    <div class="float-contact">
+        <a href="#" class="float-btn float-top go-top" aria-label="Back to top"><i class="icon icon-arrow-top" aria-hidden="true"></i></a>
+        <a href="https://wa.me/918958394972" class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        </a>
+        <a href="tel:+918958394972" class="float-btn float-call" aria-label="Call us">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.53 15.53 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></svg>
+        </a>
+    </div>
+    <!-- /Floating Contact Buttons -->
+    <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    </script>
+</body>
+
+</html>

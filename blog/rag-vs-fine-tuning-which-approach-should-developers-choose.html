@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>RAG vs Fine-Tuning: Which Should Developers Choose? — Shivam Thakur</title>
+    <meta name="description" content="RAG vs fine-tuning explained for developers: what each changes, cost and maintenance trade-offs, a decision flowchart, a hybrid approach and common mistakes.">
+    <meta name="author" content="Shivam Thakur">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose">
+    <meta name="theme-color" content="#EBEBEB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+    <meta name="keywords" content="RAG vs fine-tuning, fine-tuning vs RAG, when to fine-tune an LLM, LLM customization, RAG or fine-tuning, LoRA, Shivam Thakur">
+
+    <!-- Geo -->
+    <meta name="geo.region" content="IN-UP">
+    <meta name="geo.placename" content="Agra, Uttar Pradesh, India">
+    <meta name="geo.position" content="27.1767;78.0081">
+    <meta name="ICBM" content="27.1767, 78.0081">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Shivam Thakur — Full Stack Developer">
+    <meta property="og:title" content="RAG vs Fine-Tuning: Which Approach Should Developers Choose?">
+    <meta property="og:description" content="What RAG and fine-tuning each change, a comparison table, a decision flowchart and why fine-tuning availability matters.">
+    <meta property="og:url" content="https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose">
+    <meta property="og:image" content="https://shivamthakur.me/assets/images/blog/rag-vs-fine-tuning-which-approach-should-developers-choose.webp">
+    <meta property="article:published_time" content="2026-11-23">
+    <meta property="article:author" content="Shivam Thakur">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="RAG vs Fine-Tuning: Which Approach Should Developers Choose?">
+    <meta name="twitter:description" content="What RAG and fine-tuning each change, a comparison table, a decision flowchart and why fine-tuning availability matters.">
+    <meta name="twitter:image" content="https://shivamthakur.me/assets/images/blog/rag-vs-fine-tuning-which-approach-should-developers-choose.webp">
+
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="../assets/icon/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../assets/css/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assets/css/styles.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="../assets/images/logo/favicon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "RAG vs Fine-Tuning: Which Should Developers Choose?",
+  "description": "RAG vs fine-tuning explained for developers: what each changes, cost and maintenance trade-offs, a decision flowchart, a hybrid approach and common mistakes.",
+  "image": "https://shivamthakur.me/assets/images/blog/rag-vs-fine-tuning-which-approach-should-developers-choose.webp",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "inLanguage": "en",
+  "wordCount": 2187,
+  "keywords": "RAG vs fine-tuning, fine-tuning vs RAG, when to fine-tune an LLM, LLM customization, RAG or fine-tuning, LoRA",
+  "articleSection": "AI Engineering",
+  "mainEntityOfPage": "https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose",
+  "author": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://shivamthakur.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://shivamthakur.me/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "RAG vs Fine-Tuning",
+      "item": "https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between RAG and fine-tuning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RAG retrieves relevant documents at query time and adds them to the prompt, so the model answers from fresh context. Fine-tuning trains the model on examples, changing its weights to improve behaviour on a task. RAG supplies knowledge; fine-tuning shapes behaviour."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RAG better than fine-tuning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Neither is better in general. RAG suits knowledge problems, especially private and changing data. Fine-tuning suits behaviour problems such as consistent format or tone. Match the technique to the failure you measured."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can RAG and fine-tuning be used together?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. A common pattern is retrieval for current facts and a tuned (or well-prompted) model for output style and structure. Add each layer only after measuring the gap it addresses."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does fine-tuning teach a model new facts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It can encode some information, but it is a poor tool for maintaining accurate, current knowledge. Facts in weights are hard to update, cite or restrict by user. Use retrieval for facts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which is cheaper, RAG or fine-tuning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on volume and design. RAG adds per-query costs (retrieved tokens, embeddings, search). Fine-tuning adds upfront data and training costs and may reduce per-request cost through shorter prompts or smaller models. Compare using current provider pricing and your traffic."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I still fine-tune OpenAI models?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenAI's documentation states it is winding down its fine-tuning platform: it is closed to new users and has a scheduled end date for job creation by existing customers. Check the official deprecations page for the latest status, and see what other providers or open-weight models offer if fine-tuning is essential."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much data do I need to fine-tune a model?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on the task and provider. Quality and consistency matter more than raw volume, so start with a small clean set and expand it based on eval results. Follow your provider's current guidance."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I start with RAG or fine-tuning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with evals and prompting. If the failures involve missing or changing knowledge, add RAG. If they involve format or tone that prompting cannot fix, consider fine-tuning."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="counter-scroll inner-page">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div class="preload preload-container" id="preload"><div class="preload-logo"><div class="spinner"></div></div></div>
+
+    <div class="body-background">
+        <div class="bg-item"><img loading="lazy" width="1440" height="900" src="../assets/images/item/cloud-bg.png" alt="Ambient cloud background"></div>
+    </div>
+
+    <div class="action-open-mobile d-lg-none">
+        <div class="tf-btn-icon style-2"><div class="btn-mobile-menu"><span></span></div></div>
+        <div class="nav-mobile-list">
+            <ul class="nav-mobile-item">
+                <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+                <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+                <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+                <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sidebar-tools pst-v1">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+        </ul>
+    </div>
+
+    <div class="overlay-pop"></div>
+    <main id="wrapper">
+        <div class="tf-header-wrap">
+            <a href="/" class="logo-site"><img class="image-switch" data-light="../assets/images/logo/logo-s-w.svg" data-dark="../assets/images/logo/logo-s-w.svg" loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="logo-site-name" aria-hidden="true">Shivam Thakur</span></a>
+            <div class="header-theme"><div class="tf-btn-icon toggle-switch-mode" role="button" tabindex="0" aria-label="Toggle dark mode"><i class="icon icon-light"></i></div></div>
+            
+        </div>
+        <div class="main-content" id="main-content">
+            <div class="container">
+                <div class="row blog-article-row">
+
+                            <div class="section-about banner-dark flat-spacing">
+                                <nav class="sect-tag text-caption fw-medium" aria-label="Breadcrumb">
+                                    <i class="icon icon-tes"></i>
+                                    <a href="/" class="link text-black-56">Home</a>&nbsp;/&nbsp;<a href="../blog" class="link text-black-56">Blog</a>&nbsp;/&nbsp;<span class="text-black-72">RAG vs Fine-Tuning</span>
+                                </nav>
+                                <h1 class="s-title letter-space--2 text-black-72 split-text effect-blur-fade">RAG vs Fine-Tuning: Which Approach Should Developers Choose?</h1>
+                                <p class="s-desc text-black-56 scrolling-effect effectTop">RAG vs fine-tuning explained for developers: what each changes, cost and maintenance trade-offs, a decision flowchart, a hybrid approach and common mistakes.</p>
+                                <div class="meta-list scrolling-effect effectTop">
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-user-circle"></i> Shivam Thakur</span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-tes"></i> <time datetime="2026-11-23">Nov 23, 2026</time></span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-high-light"></i> 11 min read</span>
+                                </div>
+                                <div class="br-line"></div>
+                            </div>
+
+                            <article class="blog-single-wrap blog-post section-work flat-spacing">
+                                <div class="image scrolling-effect effectBottom"><img loading="lazy" width="1400" height="800" src="../assets/images/blog/rag-vs-fine-tuning-which-approach-should-developers-choose.webp" alt="Decision diagram comparing RAG, which adds knowledge at query time, with fine-tuning, which changes model behaviour through training"></div>
+                                <div class="entry-content">
+<p class="s-desc text-black-56">Your LLM feature gives generic answers, so someone on the team says "we should fine-tune it on our data." Someone else says "we need RAG." Both are right about the symptom and often wrong about the cause, because the two techniques change different things.</p>
+<p class="s-desc text-black-56">This guide explains RAG vs fine-tuning from a developer's point of view: what each technique actually changes, how they compare on cost and maintenance, how to decide, and when to combine them. It also covers an easily missed fact: access to fine-tuning varies by provider, and OpenAI has announced it is winding down its self-serve fine-tuning platform.</p>
+<h2 id="direct-answer-rag-or-fine-tuning" class="s-title letter-space--2 text-black-72">Direct answer: RAG or fine-tuning?</h2>
+<ul><li><strong>Choose RAG</strong> when the problem is <em>knowledge</em>: private, large, changing or citable information. RAG adds facts at query time.</li><li><strong>Choose fine-tuning</strong> when the problem is <em>behaviour</em>: a consistent format, tone, classification boundary or task skill that prompting does not achieve reliably. Fine-tuning changes the model.</li><li><strong>Start with prompting and evaluation.</strong> Many problems are solved before either is needed.</li><li><strong>Combine them</strong> when you need both current knowledge and specialised behaviour. RAG supplies the facts; a tuned model shapes how they are used.</li></ul>
+<h2 id="table-of-contents" class="s-title letter-space--2 text-black-72">Table of contents</h2><ul><li><a href="#what-each-approach-changes" class="link">What each approach changes</a></li><li><a href="#rag-vs-fine-tuning-comparison-table" class="link">RAG vs fine-tuning: comparison table</a></li><li><a href="#how-to-decide-a-practical-flowchart" class="link">How to decide: a practical flowchart</a></li><li><a href="#where-fine-tuning-stands-today" class="link">Where fine-tuning stands today</a></li><li><a href="#evidence-first-build-an-evaluation-harness" class="link">Evidence first: build an evaluation harness</a></li><li><a href="#combining-rag-and-fine-tuning" class="link">Combining RAG and fine-tuning</a></li><li><a href="#real-world-engineering-view" class="link">Real-world engineering view</a></li><li><a href="#common-mistakes" class="link">Common mistakes</a></li><li><a href="#best-practices" class="link">Best practices</a></li><li><a href="#frequently-asked-questions" class="link">Frequently asked questions</a></li><li><a href="#conclusion" class="link">Conclusion</a></li><li><a href="#references" class="link">References</a></li></ul>
+<h2 id="what-each-approach-changes" class="s-title letter-space--2 text-black-72">What each approach changes</h2>
+<p class="s-desc text-black-56"><strong>RAG (retrieval-augmented generation)</strong> leaves the model alone and changes its <em>input</em>. Your application retrieves relevant passages and includes them in the prompt, so the model answers from fresh, specific context. For the full pipeline, see <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">What Is RAG in AI?</a>.</p>
+<p class="s-desc text-black-56"><strong>Fine-tuning</strong> changes the model's <em>weights</em> by training on example inputs and outputs. OpenAI's model optimization guide describes it as taking a base model, providing the kinds of inputs and outputs you expect in your application, and getting a model that excels at those tasks. It lists uses such as having a model consistently format responses a certain way or handle novel inputs, and benefits such as training on more examples than fit in a prompt and using shorter prompts, which can save tokens and lower latency.</p>
+<p class="s-desc text-black-56">The practical rule that follows: <strong>fine-tuning teaches patterns; RAG supplies facts.</strong> Trying to inject a changing knowledge base through fine-tuning is expensive and goes stale, and trying to teach a strict output style through retrieved documents is unreliable.</p>
+<h2 id="rag-vs-fine-tuning-comparison-table" class="s-title letter-space--2 text-black-72">RAG vs fine-tuning: comparison table</h2>
+<table><thead><tr><th>Criterion</th><th>RAG</th><th>Fine-tuning</th></tr></thead><tbody><tr><td>What it changes</td><td>The prompt (context at query time)</td><td>The model's weights</td></tr><tr><td>Best for</td><td>Private, large or frequently updated knowledge</td><td>Consistent format, tone, classification, task skill</td></tr><tr><td>Updating knowledge</td><td>Edit or re-index documents; effective on the next query</td><td>Requires a new training run and evaluation</td></tr><tr><td>Source citations</td><td>Natural: you know which chunks were used</td><td>Not built in; the model cannot point to a source</td></tr><tr><td>Access control</td><td>Filter retrieval per user or tenant</td><td>Hard: trained knowledge is available to every user of that model</td></tr><tr><td>Upfront effort</td><td>Ingestion, chunking, retrieval and evaluation pipeline</td><td>Dataset creation and cleaning, training, evaluation</td></tr><tr><td>Ongoing cost</td><td>Extra tokens for retrieved context, embedding and search infrastructure</td><td>Training runs, plus hosting or inference pricing for the tuned model</td></tr><tr><td>Latency</td><td>Adds a retrieval step and longer prompts</td><td>Can allow shorter prompts; no retrieval step</td></tr><tr><td>Typical failure</td><td>Wrong chunk retrieved, so a wrong answer</td><td>Overfitting, forgotten behaviours, stale baked-in facts</td></tr><tr><td>Reversibility</td><td>Easy: change retrieval or prompt</td><td>Harder: retrain or revert to the base model</td></tr></tbody></table>
+<p class="s-desc text-black-56">These are tendencies. Actual costs depend on volumes, model choice and provider pricing, so measure with your own numbers instead of trusting generic claims.</p>
+<h2 id="how-to-decide-a-practical-flowchart" class="s-title letter-space--2 text-black-72">How to decide: a practical flowchart</h2>
+<figure class="image-spot mermaid-wrap" style="background:#fff;border-radius:16px;padding:16px;overflow-x:auto;text-align:center"><pre class="mermaid" style="background:transparent;border:0;box-shadow:none;padding:0;margin:0">flowchart TD
+  A[Model output is not good enough] --&gt; B{Have you written evals and tried better prompts and examples?}
+  B --&gt;|No| C[Do that first]
+  B --&gt;|Yes| D{Is the failure missing or outdated knowledge?}
+  D --&gt;|Yes| E[Use RAG]
+  D --&gt;|No| F{Is the failure format, tone or task consistency?}
+  F --&gt;|Yes| G{Do you have hundreds to thousands of quality examples?}
+  G --&gt;|Yes| H[Consider fine-tuning]
+  G --&gt;|No| I[Improve prompts or collect examples]
+  F --&gt;|No| J[Re-examine data, tools or model choice]
+  E --&gt; K{Also need specialised behaviour?}
+  K --&gt;|Yes| L[Combine RAG and a tuned model]
+  K --&gt;|No| M[Ship RAG and keep evaluating]</pre></figure>
+<p class="s-desc text-black-56">A few signals that point each way:</p>
+<ul><li><strong>RAG signals:</strong> "the model doesn't know about X", "answers must cite documents", "content changes weekly", "different customers may see different data".</li><li><strong>Fine-tuning signals:</strong> "it must always return exactly this structure", "our support tone is specific", "a small model should do this narrow task cheaply", "we have many labelled examples".</li><li><strong>Neither yet:</strong> you have not measured the problem. Without evals you cannot tell whether a change helped.</li></ul>
+<h2 id="where-fine-tuning-stands-today" class="s-title letter-space--2 text-black-72">Where fine-tuning stands today</h2>
+<p class="s-desc text-black-56">Availability matters in a decision, and it differs by provider. At the time of writing (November 2026), OpenAI's documentation states that it is winding down its fine-tuning platform: it is no longer accessible to new users, existing users can keep creating training jobs for a limited period, and fine-tuned models remain available for inference until their base models are deprecated. OpenAI's deprecations page lists self-serve fine-tuning job creation with a January 6, 2027 shutdown date and restricted access.</p>
+<p class="s-desc text-black-56">Two consequences for developers:</p>
+<ol><li>If you are <em>new</em> to OpenAI fine-tuning, you probably cannot start there. Check the <a href="https://developers.openai.com/api/docs/deprecations" class="link" target="_blank" rel="noopener">deprecations page</a> and the <a href="https://developers.openai.com/api/docs/guides/model-optimization" class="link" target="_blank" rel="noopener">model optimization guide</a> for current status before planning.</li><li>If you already depend on a fine-tuned model, plan for the base model's deprecation schedule, since fine-tuned versions follow it.</li></ol>
+<p class="s-desc text-black-56">Fine-tuning itself is not going away as a technique. Other providers and open-weight models still support it, including parameter-efficient methods such as LoRA described in the <a href="https://arxiv.org/abs/2106.09685" class="link" target="_blank" rel="noopener">LoRA paper</a>. If your plan depends on fine-tuning, confirm what your chosen provider supports today, and design your system so the model behind it can be swapped.</p>
+<p class="s-desc text-black-56">This is also an argument for starting with RAG and prompting: they work across providers and models, and they do not tie your investment to one vendor's training platform.</p>
+<h2 id="evidence-first-build-an-evaluation-harness" class="s-title letter-space--2 text-black-72">Evidence first: build an evaluation harness</h2>
+<p class="s-desc text-black-56">OpenAI's model optimization guide recommends starting with evals that measure output and establish a baseline, then prompting, and only then considering fine-tuning. A minimal harness is small enough to build in an hour and will tell you which approach your problem needs.</p>
+<pre><code class="language-js">// eval.mjs: compare variants on the same labelled questions (example, not production-ready)
+import OpenAI from "openai";
+const openai = new OpenAI();
+
+const cases = [
+  { q: "What is the refund window for monthly plans?", mustInclude: ["14 days"] },
+  { q: "Do you support SAML SSO on the Pro plan?", mustInclude: ["Business"] },
+  { q: "Reply with exactly one word: positive or negative. Review: 'Great product'", mustInclude: ["positive"] },
+];
+
+async function score(label, answerFn) {
+  let pass = 0;
+  for (const c of cases) {
+    const answer = (await answerFn(c.q)).toLowerCase();
+    if (c.mustInclude.every((s) =&gt; answer.includes(s.toLowerCase()))) pass++;
+  }
+  console.log(`${label}: ${pass}/${cases.length}`);
+}
+
+const plain = async (q) =&gt; (await openai.responses.create({ model: process.env.OPENAI_MODEL, input: q })).output_text;
+// const withRag = async (q) =&gt; { ...retrieve chunks, then call the model with them... };
+
+await score("prompt only", plain);
+// await score("with RAG", withRag);</code></pre>
+<p class="s-desc text-black-56">Read the failures, not just the score. If failed cases are "does not know our policy", that is a retrieval problem. If they are "knows the policy but formats it wrong or drifts in tone", that is a behaviour problem, and examples in the prompt, structured outputs or a tuned model are the candidates. Substring checks are crude; for open-ended answers add rubric-based or human review.</p>
+<p class="s-desc text-black-56">For comparison, a fine-tuning dataset for a chat model is usually a JSONL file where each line is a short conversation showing the ideal answer. The exact schema depends on the provider, so check its documentation; the common chat shape looks like this:</p>
+<pre><code class="language-json">{"messages": [{"role": "system", "content": "Classify the ticket as billing, bug or other."}, {"role": "user", "content": "I was charged twice this month."}, {"role": "assistant", "content": "billing"}]}</code></pre>
+<p class="s-desc text-black-56">Collecting a few hundred clean, consistent lines like this is usually the hard part of fine-tuning, not the training run. If you cannot produce that data, you are not ready to fine-tune.</p>
+<h2 id="combining-rag-and-fine-tuning" class="s-title letter-space--2 text-black-72">Combining RAG and fine-tuning</h2>
+<p class="s-desc text-black-56">The two are not exclusive. A common split:</p>
+<ul><li><strong>RAG</strong> provides current, permissioned knowledge and citations.</li><li><strong>Fine-tuning</strong> (or strong prompting with examples) gives consistent tone, output structure or a narrow classification skill, possibly on a smaller, cheaper model.</li></ul>
+<p class="s-desc text-black-56">For instance, a tuned model might be trained to always answer in a fixed JSON structure and to refuse politely when the supplied context lacks the answer, while retrieval provides the facts at runtime. Only add the second layer after the first is measured. Each layer adds evaluation and maintenance work, and a tuned model trained on today's prompt format is tied to it.</p>
+<h2 id="real-world-engineering-view" class="s-title letter-space--2 text-black-72">Real-world engineering view</h2>
+<p class="s-desc text-black-56">This is a general view, not a description of a specific product.</p>
+<p class="s-desc text-black-56"><strong>Choosing for a SaaS support assistant.</strong> The knowledge (help articles, plans, policies) changes monthly and varies by customer, so RAG is the obvious fit. If answers also need to match a strict ticket-routing schema, structured outputs usually cover that without training (<a href="/blog/how-to-integrate-openai-apis-into-a-saas-application" class="link">OpenAI integration guide</a>).</p>
+<p class="s-desc text-black-56"><strong>Maintainability.</strong> RAG's maintenance is ordinary data engineering: re-index on change, monitor retrieval quality. Fine-tuning's maintenance is ML lifecycle work: dataset versioning, retraining when the base model changes, regression evals before each swap.</p>
+<p class="s-desc text-black-56"><strong>Security and privacy.</strong> Fine-tuning bakes training data into weights, which is awkward for per-tenant data and for deletion requests. RAG keeps data in a store you control, with deletion and access control you can enforce in SQL. See <a href="/learn/backend-master/authorization-rbac-idor-row-level-security" class="link">authorization and row-level security</a>.</p>
+<p class="s-desc text-black-56"><strong>Cost.</strong> RAG pays per query (extra input tokens, embedding and search). Fine-tuning pays up front (data and training) and possibly in higher per-token pricing for tuned models, in exchange for shorter prompts or a smaller model. Which is cheaper depends on query volume and prompt size; do the arithmetic with current provider pricing.</p>
+<p class="s-desc text-black-56"><strong>Retrieval architecture.</strong> If you go with RAG, the retrieval layer matters more than the model. See <a href="/blog/vector-databases-explained-how-ai-search-works" class="link">Vector Databases Explained</a> and <a href="/blog/how-to-build-an-ai-powered-search-system" class="link">How to Build an AI-Powered Search System</a>.</p>
+<h2 id="common-mistakes" class="s-title letter-space--2 text-black-72">Common mistakes</h2>
+<ol><li><strong>Fine-tuning to add knowledge.</strong> Facts baked into weights go stale and cannot be cited or access-controlled.</li><li><strong>Using RAG to fix style.</strong> Retrieved documents do not reliably enforce tone or format.</li><li><strong>Skipping evals.</strong> Without a baseline you cannot tell whether either approach helped.</li><li><strong>Skipping prompting.</strong> Clear instructions, examples and structured outputs solve many problems for free.</li><li><strong>Fine-tuning on a small, messy dataset.</strong> Inconsistent examples teach inconsistent behaviour.</li><li><strong>Planning around a platform that may not be available.</strong> Check provider status and deprecation notices before committing.</li><li><strong>Ignoring maintenance.</strong> A tuned model must be re-evaluated or retrained when the base model changes.</li><li><strong>Treating them as rivals.</strong> Many production systems use retrieval for facts and tuning or prompting for behaviour.</li></ol>
+<h2 id="best-practices" class="s-title letter-space--2 text-black-72">Best practices</h2>
+<ul><li>Write evals first and keep them as a regression suite.</li><li>Exhaust prompting, examples and structured outputs before training.</li><li>Use RAG for knowledge that changes, needs citations or needs per-user access control.</li><li>Consider fine-tuning only with a clear behavioural target and enough clean examples.</li><li>Keep your application provider-agnostic: model name and endpoint in config, one service layer for model calls.</li><li>Re-run evals on every model, prompt or index change.</li></ul>
+<h2 id="conclusion" class="s-title letter-space--2 text-black-72">Conclusion</h2>
+<p class="s-desc text-black-56">RAG vs fine-tuning is a diagnosis question, not a popularity contest. Missing or changing knowledge points to retrieval; inconsistent behaviour on a well-defined task points to training; and unmeasured problems point to evals and better prompts. Because fine-tuning availability varies by provider, and OpenAI has announced it is winding down its platform, RAG and prompting are also the lower-risk place to start.</p>
+<p class="s-desc text-black-56">Your next step is concrete: write twenty real test cases with expected answers, run them against your current prompt, and sort the failures into "knowledge" and "behaviour". Then pick the approach that matches the larger bucket. For implementation, continue with <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">What Is RAG in AI?</a>, or see my <a href="/services/ai-integration" class="link">AI integration services</a> if you want an outside review.</p>
+<h2 id="references" class="s-title letter-space--2 text-black-72">References</h2>
+<ul><li><a href="https://developers.openai.com/api/docs/guides/model-optimization" class="link" target="_blank" rel="noopener">OpenAI: Model optimization guide</a></li><li><a href="https://developers.openai.com/api/docs/guides/fine-tuning" class="link" target="_blank" rel="noopener">OpenAI: Fine-tuning guide</a></li><li><a href="https://developers.openai.com/api/docs/deprecations" class="link" target="_blank" rel="noopener">OpenAI: Deprecations</a></li><li><a href="https://arxiv.org/abs/2005.11401" class="link" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)</a></li><li><a href="https://arxiv.org/abs/2106.09685" class="link" target="_blank" rel="noopener">LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)</a></li></ul>
+                                    <div class="blockquote-wrap"><img loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><blockquote class="quote-text font-3 fw-normal text-white-72 h5 mb-0">Written by Shivam Thakur, a Software Engineer focused on web applications, SaaS platforms and modern software products. More at <a href="/" class="link">shivamthakur.me</a>.</blockquote></div>
+                                </div>
+
+                                <div class="br-line"></div>
+
+                                <div class="entry-footer">
+                                    <div class="tags-links">
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">RAG</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Fine-Tuning</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">LLM</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">AI Architecture</span>
+                                    </div>
+                                    <div class="social-links">
+                                        <a href="https://twitter.com/intent/tweet?url=https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose" target="_blank" rel="noopener" aria-label="Share on X"><i class="icon icon-x"></i></a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shivamthakur.me/blog/rag-vs-fine-tuning-which-approach-should-developers-choose" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="icon icon-linkin"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <section class="section-service flat-spacing" id="frequently-asked-questions" aria-label="Frequently asked questions">
+                                <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div mb-0"><i class="icon icon-service"></i> FAQ</div>
+                                <div class="" id="accordion-faq">
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-1" role="button" data-bs-toggle="collapse" aria-controls="faq-1" aria-expanded="true">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is the difference between RAG and fine-tuning?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-1" class="collapse show" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">RAG retrieves relevant documents at query time and adds them to the prompt, so the model answers from fresh context. Fine-tuning trains the model on examples, changing its weights to improve behaviour on a task. RAG supplies knowledge; fine-tuning shapes behaviour.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-2" role="button" data-bs-toggle="collapse" aria-controls="faq-2" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is RAG better than fine-tuning?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-2" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Neither is better in general. RAG suits knowledge problems, especially private and changing data. Fine-tuning suits behaviour problems such as consistent format or tone. Match the technique to the failure you measured.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-3" role="button" data-bs-toggle="collapse" aria-controls="faq-3" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can RAG and fine-tuning be used together?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-3" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes. A common pattern is retrieval for current facts and a tuned (or well-prompted) model for output style and structure. Add each layer only after measuring the gap it addresses.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-4" role="button" data-bs-toggle="collapse" aria-controls="faq-4" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Does fine-tuning teach a model new facts?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-4" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It can encode some information, but it is a poor tool for maintaining accurate, current knowledge. Facts in weights are hard to update, cite or restrict by user. Use retrieval for facts.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-5" role="button" data-bs-toggle="collapse" aria-controls="faq-5" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Which is cheaper, RAG or fine-tuning?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-5" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It depends on volume and design. RAG adds per-query costs (retrieved tokens, embeddings, search). Fine-tuning adds upfront data and training costs and may reduce per-request cost through shorter prompts or smaller models. Compare using current provider pricing and your traffic.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-6" role="button" data-bs-toggle="collapse" aria-controls="faq-6" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can I still fine-tune OpenAI models?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-6" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">OpenAI's documentation states it is winding down its fine-tuning platform: it is closed to new users and has a scheduled end date for job creation by existing customers. Check the official deprecations page for the latest status, and see what other providers or open-weight models offer if fine-tuning is essential.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-7" role="button" data-bs-toggle="collapse" aria-controls="faq-7" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How much data do I need to fine-tune a model?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-7" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It depends on the task and provider. Quality and consistency matter more than raw volume, so start with a small clean set and expand it based on eval results. Follow your provider's current guidance.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-8" role="button" data-bs-toggle="collapse" aria-controls="faq-8" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Should I start with RAG or fine-tuning?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-8" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Start with evals and prompting. If the failures involve missing or changing knowledge, add RAG. If they involve format or tone that prompting cannot fix, consider fine-tuning.</p></div></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="section-contact flat-spacing spacing-tight">
+                                <div class="build-grid">
+                                    <!-- Intro + quick form -->
+                                    <div class="build-col-main">
+                                    <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div"><i class="icon icon-send"></i> Let&rsquo;s build</div>
+                                    <h2 class="s-title letter-space--2 split-text effect-blur-fade h4">Deciding between RAG <br class="d-none d-lg-block">and fine-tuning?</h2>
+                                    <form class="form-contact build-form effectFade fadeUp no-div" id="buildform"
+                                        action="https://formspree.io/f/your-form-id" method="post" novalidate="novalidate">
+                                        <div class="form-content">
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="name" id="build-name" placeholder="Your Name *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="email" name="email" id="build-email" placeholder="Email Address *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="message" id="build-message" placeholder="What are you building?">
+                                            </fieldset>
+                                        </div>
+                                        <div class="form-action">
+                                            <button type="submit" class="tf-btn-action">
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                                <span class="text text-body-3 letter-space--05 fw-medium">Send Message</span>
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    </div>
+
+                                    <!-- Dark contact card -->
+                                    <aside class="build-card effectFade fadeUp no-div">
+                                        <div class="build-card-head">
+                                            <p class="text-caption fw-medium build-card-tag">Get in touch</p>
+                                            <h5 class="build-card-title">Full Stack Developer</h5>
+                                        </div>
+
+                                        <ul class="build-card-list">
+                                            <li>
+                                                <span class="text-caption build-card-label">Email</span>
+                                                <a href="mailto:shivam.it1311@gmail.com" class="text-body-3 link">shivam.it1311@gmail.com</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">WhatsApp</span>
+                                                <a href="https://wa.me/918958394972" target="_blank" rel="noopener" class="text-body-3 link">+91 89583 94972</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Location</span>
+                                                <span class="text-body-3">Agra, Uttar Pradesh, India</span>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Availability</span>
+                                                <span class="text-body-3">Open to freelance &amp; full-time</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="build-card-social">
+                                            <span class="text-caption build-card-label">Follow</span>
+                                            <ul class="build-social-list">
+                                                <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg>
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                                </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer id="footer" class="tf-footer flat-spacing spacing-tight">
+            <div class="br-line"></div>
+            <div class="foot-dark">
+                <div class="foot-top">
+                    <a href="/" class="f-logo-link" aria-label="Shivam Thakur home">
+                        <img loading="lazy" width="30" height="30" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="f-logo-name" aria-hidden="true">Shivam Thakur</span></a>
+                    <ul class="build-social-list foot-socials">
+                        <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg></a></li>
+                        <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg></a></li>
+                    </ul>
+                    <div class="foot-cta">
+                        <a href="../contact" class="foot-btn foot-btn-outline">Hire me <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                        <a href="https://wa.me/918958394972" class="foot-btn foot-btn-wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="foot-divider foot-divider-top"></div>
+
+                <div class="foot-main">
+                    <nav class="foot-col" aria-label="Services">
+                        <span class="foot-col-title text-caption fw-medium">Services</span>
+                        <ul class="foot-list">
+                            <li><a href="../services/web-development" class="text-body-3">Full-Stack Web Apps</a></li>
+                            <li><a href="../services/saas-product-development" class="text-body-3">SaaS Product Development</a></li>
+                            <li><a href="../services/ai-integration" class="text-body-3">AI Integration</a></li>
+                            <li><a href="../services/mobile-app-development" class="text-body-3">Mobile App Development</a></li>
+                            <li><a href="../services/api-integrations" class="text-body-3">APIs &amp; Integrations</a></li>
+                            <li><a href="../services/crm-erp-development" class="text-body-3">Business Software</a></li>
+                            <li><a href="../services/ecommerce-development" class="text-body-3">E-commerce Development</a></li>
+                            <li><a href="../services/cloud-devops-services" class="text-body-3">Cloud, DevOps &amp; Care</a></li>
+                            <li><a href="../services" class="text-body-3">View all services</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Case studies">
+                        <span class="foot-col-title text-caption fw-medium">Case Studies</span>
+                        <ul class="foot-list">
+                            <li><a href="../case-studies/mydigisense-digital-presence-marketplace-platform" class="text-body-3">MyDigiSense</a></li>
+                            <li><a href="../case-studies/prodigichat-whatsapp-marketing-automation-platform" class="text-body-3">ProDigiChat</a></li>
+                            <li><a href="../case-studies/digicrm-invoice-payment-management-crm" class="text-body-3">DigiCRM</a></li>
+                            <li><a href="../case-studies/mailmaster-bulk-email-marketing-platform" class="text-body-3">MailMaster</a></li>
+                            <li><a href="../case-studies/idmats-digital-marketing-technical-skills-institute" class="text-body-3">IDMATS</a></li>
+                            <li><a href="../case-studies/digiconn-unite-digital-marketing-agency-website" class="text-body-3">DigiConn Unite</a></li>
+                            <li><a href="../case-studies/flayermarketing-digital-marketing-agency-website" class="text-body-3">FlayerMarketing</a></li>
+                            <li><a href="../case-studies" class="text-body-3">All case studies</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Learn">
+                        <span class="foot-col-title text-caption fw-medium">Learn</span>
+                        <ul class="foot-list">
+                            <li><a href="../learn/dsa-master" class="text-body-3">DSA Master (all chapters)</a></li>
+                            <li><a href="../learn/dsa-master/big-o-notation-time-complexity" class="text-body-3">Big-O &amp; Time Complexity</a></li>
+                            <li><a href="../learn/dsa-master/recursion-in-javascript" class="text-body-3">Recursion in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/hashing-hash-table-javascript" class="text-body-3">Hash Tables in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/graph-bfs-dfs-javascript" class="text-body-3">Graphs in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/sorting-algorithms-javascript" class="text-body-3">Sorting Algorithms in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dynamic-programming-1d" class="text-body-3">Dynamic Programming in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dsa-interview-preparation-roadmap" class="text-body-3">DSA Interview Prep Roadmap</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Company">
+                        <span class="foot-col-title text-caption fw-medium">Company</span>
+                        <ul class="foot-list">
+                            <li><a href="/#about" class="text-body-3">About</a></li>
+                            <li><a href="../services" class="text-body-3">Services</a></li>
+                            <li><a href="../case-studies" class="text-body-3">Case Studies</a></li>
+                            <li><a href="../blog" class="text-body-3">Blog</a></li>
+                            <li><a href="../learn" class="text-body-3">Learn</a></li>
+                            <li><a href="../contact" class="text-body-3">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="foot-col">
+                        <span class="foot-col-title text-caption fw-medium">Contact</span>
+                        <ul class="foot-contact-list">
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4.7l-8 5.334L4 8.7V6.297l8 5.333l8-5.333z"/></svg><a href="mailto:shivam.it1311@gmail.com" class="text-body-3">shivam.it1311@gmail.com</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24a11.4 11.4 0 0 0 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><a href="tel:+918958394972" class="text-body-3">+91 89583 94972</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9A2.5 2.5 0 0 1 12 11.5"/></svg><span class="text-body-3">Agra, Uttar Pradesh, India</span></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m1 5v5.41l3.29 3.3l-1.41 1.41L11 13V7z"/></svg><span class="text-body-3">Replies within 24 hours</span></li>
+                        </ul>
+                        <div class="foot-badge">
+                            <span class="foot-status-dot" aria-hidden="true"></span>
+                            <span><span class="foot-badge-cap text-caption">Availability</span><strong class="text-body-3">Open to freelance &amp; full-time</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="foot-divider"></div>
+
+                <div class="foot-bottom">
+                    <p class="text-nocopy text-caption">&copy; 2026 Shivam Thakur &middot; Full Stack Developer</p>
+                    <p class="foot-bottom-mid text-caption">Based in Agra, India &middot; working worldwide</p>
+                    <div class="foot-meta">
+                        <a href="/sitemap.xml" class="text-caption">Sitemap</a>
+                        <a href="#" class="text-caption go-top">Back to top</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </main>
+
+    <script defer src="../assets/js/jquery.min.js"></script>
+    <script defer src="../assets/js/bootstrap.min.js"></script>
+    <script defer src="../assets/js/jquery.nice-select.min.js"></script>
+    <script defer src="../assets/js/jquery-validate.js"></script>
+    <script defer src="../assets/js/swiper-bundle.min.js"></script>
+    <script defer src="../assets/js/carousel.js"></script>
+    <script defer src="../assets/js/infinityslide.js"></script>
+    <script defer src="../assets/js/ScrollSmooth.js"></script>
+    <script defer src="../assets/js/gsap.min.js"></script>
+    <script defer src="../assets/js/SplitText.min.js"></script>
+    <script defer src="../assets/js/ScrollTrigger.min.js"></script>
+    <script defer src="../assets/js/ScrollToPlugin.min.js"></script>
+    <script defer src="../assets/js/gsapAnimation.js"></script>
+    <script defer src="../assets/js/countto.js"></script>
+    <script defer src="../assets/js/animation-change-text.js"></script>
+    <script defer src="../assets/js/main.js"></script>
+    <script defer src="../assets/js/highlight.min.js"></script>
+    <script>document.addEventListener("DOMContentLoaded", function () { hljs.highlightAll(); });</script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav d-lg-none">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><span class="tool-tip">Home</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><span class="tool-tip">About</span></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><span class="tool-tip">Cases</span></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><span class="tool-tip">Services</span></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><span class="tool-tip">Blog</span></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><span class="tool-tip">Learn</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><span class="tool-tip">Contact</span></a></li>
+        </ul>
+    </div>
+    <!-- /Mobile Bottom Navigation Bar -->
+    <!-- Floating Contact Buttons -->
+    <div class="float-contact">
+        <a href="#" class="float-btn float-top go-top" aria-label="Back to top"><i class="icon icon-arrow-top" aria-hidden="true"></i></a>
+        <a href="https://wa.me/918958394972" class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        </a>
+        <a href="tel:+918958394972" class="float-btn float-call" aria-label="Call us">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.53 15.53 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></svg>
+        </a>
+    </div>
+    <!-- /Floating Contact Buttons -->
+    <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    </script>
+</body>
+
+</html>

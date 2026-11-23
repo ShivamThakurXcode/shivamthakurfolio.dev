@@ -213,6 +213,8 @@ const POSTS = [
   { slug: "building-rest-vs-graphql", chip: "API Design", title: ["*REST* vs", "*GraphQL*"], sub: ["The complete build guide,", "from verbs to resolvers"], read: 14 },
 ];
 
+import { register } from "./ai-series.mjs";
+register(ART, POSTS);
 
 const only = process.argv[2];
 render(POSTS.filter((p) => !only || p.slug === only).map((post) => ({ name: post.slug, svg: frame(post, ART[post.slug]()), out: join(ROOT, "assets/images/blog", `${post.slug}.webp`) })), W, H);

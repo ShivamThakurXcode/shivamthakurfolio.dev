@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>Vector Databases Explained: How AI Search Actually Works — Shivam Thakur</title>
+    <meta name="description" content="Vector databases explained for developers: embeddings, similarity metrics, HNSW and IVF indexes, a pgvector example in Node.js, trade-offs and common mistakes.">
+    <meta name="author" content="Shivam Thakur">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works">
+    <meta name="theme-color" content="#EBEBEB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+    <meta name="keywords" content="vector databases, what is a vector database, semantic search, approximate nearest neighbor, HNSW, pgvector, Shivam Thakur">
+
+    <!-- Geo -->
+    <meta name="geo.region" content="IN-UP">
+    <meta name="geo.placename" content="Agra, Uttar Pradesh, India">
+    <meta name="geo.position" content="27.1767;78.0081">
+    <meta name="ICBM" content="27.1767, 78.0081">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Shivam Thakur — Full Stack Developer">
+    <meta property="og:title" content="Vector Databases Explained: How AI Search Works">
+    <meta property="og:description" content="Embeddings, similarity metrics, HNSW and IVF indexes, and a pgvector plus Node.js example, with the trade-offs that matter.">
+    <meta property="og:url" content="https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works">
+    <meta property="og:image" content="https://shivamthakur.me/assets/images/blog/vector-databases-explained-how-ai-search-works.webp">
+    <meta property="article:published_time" content="2026-11-23">
+    <meta property="article:author" content="Shivam Thakur">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Vector Databases Explained: How AI Search Works">
+    <meta name="twitter:description" content="Embeddings, similarity metrics, HNSW and IVF indexes, and a pgvector plus Node.js example, with the trade-offs that matter.">
+    <meta name="twitter:image" content="https://shivamthakur.me/assets/images/blog/vector-databases-explained-how-ai-search-works.webp">
+
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="../assets/icon/icomoon/style.css">
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../assets/css/animate.css">
+    <link rel="stylesheet" type="text/css" href="../assets/css/styles.css">
+
+    <link rel="shortcut icon" href="../assets/images/logo/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="../assets/images/logo/favicon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Vector Databases Explained: How AI Search Actually Works",
+  "description": "Vector databases explained for developers: embeddings, similarity metrics, HNSW and IVF indexes, a pgvector example in Node.js, trade-offs and common mistakes.",
+  "image": "https://shivamthakur.me/assets/images/blog/vector-databases-explained-how-ai-search-works.webp",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "inLanguage": "en",
+  "wordCount": 1952,
+  "keywords": "vector databases, what is a vector database, semantic search, approximate nearest neighbor, HNSW, pgvector",
+  "articleSection": "AI Engineering",
+  "mainEntityOfPage": "https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works",
+  "author": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Shivam Thakur",
+    "url": "https://shivamthakur.me/"
+  }
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://shivamthakur.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://shivamthakur.me/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Vector Databases Explained",
+      "item": "https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works"
+    }
+  ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a vector database in simple terms?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is a database optimised to store embeddings and find the ones closest to a query embedding. That lets you search by meaning instead of exact keywords."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a vector database the same as a regular database?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, but the line is blurring. A vector database specialises in nearest-neighbour search over vectors. Regular databases such as PostgreSQL can offer the same capability through extensions like pgvector, alongside conventional tables and SQL."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need a vector database for RAG?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not always. A small knowledge base can use in-memory search or Postgres with pgvector. A dedicated vector database makes sense when scale, filtering or latency outgrow that."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between HNSW and IVF?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HNSW is a graph-based index that typically offers high recall and fast queries at the cost of more memory and slower builds. IVF partitions vectors into clusters and scans only a few of them, which builds faster and uses less memory but needs tuning and representative data at build time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which distance metric should I use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the one your embedding model recommends. For most text embedding models that is cosine similarity, and for normalised vectors inner product ranks identically."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many dimensions should embeddings have?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "More dimensions can capture more nuance but cost more storage and time. Some models let you request shorter vectors; test retrieval quality on your own data to find the smallest acceptable size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I combine vector search with keyword search?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, and it is often the best approach. Run both searches and merge the results, for example with reciprocal rank fusion, so semantic matches and exact-term matches are both found."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is pgvector good enough for production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For many applications, yes, particularly when you already use Postgres. Validate recall, latency and index build time on your own data, and keep an eye on index size and memory as the dataset grows."
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="counter-scroll inner-page">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div class="preload preload-container" id="preload"><div class="preload-logo"><div class="spinner"></div></div></div>
+
+    <div class="body-background">
+        <div class="bg-item"><img loading="lazy" width="1440" height="900" src="../assets/images/item/cloud-bg.png" alt="Ambient cloud background"></div>
+    </div>
+
+    <div class="action-open-mobile d-lg-none">
+        <div class="tf-btn-icon style-2"><div class="btn-mobile-menu"><span></span></div></div>
+        <div class="nav-mobile-list">
+            <ul class="nav-mobile-item">
+                <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+                <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+                <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+                <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+                <li class="br-line"></li>
+                <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sidebar-tools pst-v1">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><p class="tool-tip text-caption">Home</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><p class="tool-tip text-caption">About</p></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><p class="tool-tip text-caption">Case Studies</p></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><p class="tool-tip text-caption">Services</p></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><p class="tool-tip text-caption">Blog</p></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><p class="tool-tip text-caption">Learn</p></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><p class="tool-tip text-caption">Contact</p></a></li>
+        </ul>
+    </div>
+
+    <div class="overlay-pop"></div>
+    <main id="wrapper">
+        <div class="tf-header-wrap">
+            <a href="/" class="logo-site"><img class="image-switch" data-light="../assets/images/logo/logo-s-w.svg" data-dark="../assets/images/logo/logo-s-w.svg" loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="logo-site-name" aria-hidden="true">Shivam Thakur</span></a>
+            <div class="header-theme"><div class="tf-btn-icon toggle-switch-mode" role="button" tabindex="0" aria-label="Toggle dark mode"><i class="icon icon-light"></i></div></div>
+            
+        </div>
+        <div class="main-content" id="main-content">
+            <div class="container">
+                <div class="row blog-article-row">
+
+                            <div class="section-about banner-dark flat-spacing">
+                                <nav class="sect-tag text-caption fw-medium" aria-label="Breadcrumb">
+                                    <i class="icon icon-tes"></i>
+                                    <a href="/" class="link text-black-56">Home</a>&nbsp;/&nbsp;<a href="../blog" class="link text-black-56">Blog</a>&nbsp;/&nbsp;<span class="text-black-72">Vector Databases Explained</span>
+                                </nav>
+                                <h1 class="s-title letter-space--2 text-black-72 split-text effect-blur-fade">Vector Databases Explained: How AI Search Works</h1>
+                                <p class="s-desc text-black-56 scrolling-effect effectTop">Vector databases explained for developers: embeddings, similarity metrics, HNSW and IVF indexes, a pgvector example in Node.js, trade-offs and common mistakes.</p>
+                                <div class="meta-list scrolling-effect effectTop">
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-user-circle"></i> Shivam Thakur</span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-tes"></i> <time datetime="2026-11-23">Nov 23, 2026</time></span>
+                                    <span class="meta-item text-body-3 text-black-56"><i class="icon icon-high-light"></i> 10 min read</span>
+                                </div>
+                                <div class="br-line"></div>
+                            </div>
+
+                            <article class="blog-single-wrap blog-post section-work flat-spacing">
+                                <div class="image scrolling-effect effectBottom"><img loading="lazy" width="1400" height="800" src="../assets/images/blog/vector-databases-explained-how-ai-search-works.webp" alt="Scatter of embedding points in vector space with a query point and its nearest neighbours highlighted"></div>
+                                <div class="entry-content">
+<p class="s-desc text-black-56">Search "cheap flights to Goa" in a keyword index and a page titled "Budget airfare to Goa, India" may not appear, because the words barely overlap. A person sees they mean the same thing. Vector databases are how software learns to see it too.</p>
+<p class="s-desc text-black-56">This guide explains what vector databases are, how similarity search works under the hood, which index types you will meet (HNSW and IVF), and how to run vector search yourself with Postgres and Node.js. It is written for developers who have heard "embeddings" and "vector store" and want a clear mental model before choosing a tool.</p>
+<h2 id="direct-answer-what-is-a-vector-database" class="s-title letter-space--2 text-black-72">Direct answer: what is a vector database?</h2>
+<ul><li>A <strong>vector database</strong> stores high-dimensional vectors (embeddings) along with metadata, and returns the vectors <strong>nearest</strong> to a query vector.</li><li>An <strong>embedding model</strong> turns text, images or other data into vectors so that similar meanings are close together.</li><li>To stay fast at scale, most systems use <strong>approximate nearest neighbour (ANN)</strong> indexes such as HNSW or IVF, trading a little recall for large speed gains.</li><li>Vector search powers semantic search, recommendations and the retrieval step of <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">RAG</a>. It complements keyword search; it does not replace it.</li></ul>
+<h2 id="table-of-contents" class="s-title letter-space--2 text-black-72">Table of contents</h2><ul><li><a href="#embeddings-meaning-as-numbers" class="link">Embeddings: meaning as numbers</a></li><li><a href="#how-similarity-search-works" class="link">How similarity search works</a></li><li><a href="#why-ann-indexes-exist-hnsw-and-ivf" class="link">Why ANN indexes exist: HNSW and IVF</a></li><li><a href="#hands-on-vector-search-with-postgres-and-nodejs" class="link">Hands-on: vector search with Postgres and Node.js</a></li><li><a href="#choosing-a-vector-database" class="link">Choosing a vector database</a></li><li><a href="#vector-search-in-real-applications" class="link">Vector search in real applications</a></li><li><a href="#common-mistakes" class="link">Common mistakes</a></li><li><a href="#best-practices" class="link">Best practices</a></li><li><a href="#frequently-asked-questions" class="link">Frequently asked questions</a></li><li><a href="#conclusion" class="link">Conclusion</a></li><li><a href="#references" class="link">References</a></li></ul>
+<h2 id="embeddings-meaning-as-numbers" class="s-title letter-space--2 text-black-72">Embeddings: meaning as numbers</h2>
+<p class="s-desc text-black-56">An embedding is a list of floating-point numbers produced by a model. The model is trained so that texts with similar meaning produce vectors that are close in space. OpenAI's <a href="https://developers.openai.com/api/docs/guides/embeddings" class="link" target="_blank" rel="noopener">embeddings guide</a> documents <code>text-embedding-3-small</code> (1536 dimensions by default) and <code>text-embedding-3-large</code> (3072 by default), and says the <code>dimensions</code> parameter is the suggested way to get shorter vectors.</p>
+<p class="s-desc text-black-56">Two rules follow from this:</p>
+<ul><li><strong>Compare vectors only from the same model.</strong> A vector is meaningful relative to the model that produced it.</li><li><strong>Dimensions cost money.</strong> Storage and search time grow with vector length, so use the smallest size that gives acceptable retrieval quality on your data.</li></ul>
+<h2 id="how-similarity-search-works" class="s-title letter-space--2 text-black-72">How similarity search works</h2>
+<p class="s-desc text-black-56">Given a query vector, "closest" needs a distance function. The common ones:</p>
+<table><thead><tr><th>Metric</th><th>What it measures</th><th>pgvector operator</th><th>Typical use</th></tr></thead><tbody><tr><td>Cosine distance</td><td>Angle between vectors, ignoring length</td><td><code>&lt;=&gt;</code></td><td>Text embeddings (most common)</td></tr><tr><td>Inner product</td><td>Dot product (negated in pgvector)</td><td><code>&lt;#&gt;</code></td><td>Normalised vectors, recommendation</td></tr><tr><td>Euclidean (L2)</td><td>Straight-line distance</td><td><code>&lt;-&gt;</code></td><td>Image and general numeric features</td></tr></tbody></table>
+<p class="s-desc text-black-56">Check which metric your embedding model recommends. Many text embedding models return vectors normalised to unit length, in which case cosine similarity and inner product give the same ranking.</p>
+<p class="s-desc text-black-56"><strong>Exact search</strong> compares the query against every stored vector. It is perfectly accurate and fine for thousands to low hundreds of thousands of vectors. Beyond that, scanning everything becomes too slow, which is why indexes exist.</p>
+<h2 id="why-ann-indexes-exist-hnsw-and-ivf" class="s-title letter-space--2 text-black-72">Why ANN indexes exist: HNSW and IVF</h2>
+<p class="s-desc text-black-56">Approximate nearest neighbour indexes avoid comparing against everything. They return <em>very likely</em> nearest neighbours quickly. The fraction of true neighbours they find is called <strong>recall</strong>.</p>
+<p class="s-desc text-black-56"><strong>HNSW (Hierarchical Navigable Small World)</strong> builds a layered graph. The search enters at the top layer with few nodes, greedily walks towards the query, and drops to denser layers to refine. Build parameters (such as <code>m</code> and <code>ef_construction</code>) and a query parameter (<code>ef_search</code>) trade speed, memory and recall. HNSW usually gives strong recall and query speed but uses more memory and builds more slowly.</p>
+<p class="s-desc text-black-56"><strong>IVF (Inverted File)</strong> clusters vectors into lists around centroids. A query checks only the nearest few lists. It builds faster and uses less memory, but you must build it <em>after</em> loading representative data, because the centroids are computed from existing rows, and you tune how many lists to probe.</p>
+<figure class="image-spot mermaid-wrap" style="background:#fff;border-radius:16px;padding:16px;overflow-x:auto;text-align:center"><pre class="mermaid" style="background:transparent;border:0;box-shadow:none;padding:0;margin:0">flowchart TD
+  Q[Query vector] --&gt; I{Index type}
+  I --&gt;|HNSW| H[Enter top graph layer]
+  H --&gt; H2[Walk to closer neighbours layer by layer]
+  H2 --&gt; R[Candidate nearest vectors]
+  I --&gt;|IVF| V[Find nearest centroids]
+  V --&gt; V2[Scan only those lists]
+  V2 --&gt; R
+  R --&gt; S[Rank by distance, return top-k]</pre></figure>
+<p class="s-desc text-black-56">The key engineering point: ANN is a <strong>recall versus latency versus memory</strong> trade-off. There is no universally best setting. Measure recall against exact search on a sample of your own queries, then tune.</p>
+<h2 id="hands-on-vector-search-with-postgres-and-nodejs" class="s-title letter-space--2 text-black-72">Hands-on: vector search with Postgres and Node.js</h2>
+<p class="s-desc text-black-56">If you already run PostgreSQL, the <a href="https://github.com/pgvector/pgvector" class="link" target="_blank" rel="noopener">pgvector</a> extension adds a <code>vector</code> type, distance operators and HNSW/IVFFlat indexes. This keeps embeddings next to your normal data, so permissions, transactions and joins work as usual.</p>
+<pre><code class="language-sql">-- schema.sql
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE articles (
+  id         bigserial PRIMARY KEY,
+  tenant_id  integer NOT NULL,
+  title      text NOT NULL,
+  body       text NOT NULL,
+  embedding  vector(1536) NOT NULL   -- must match the embedding model's dimensions
+);
+
+-- Approximate index for cosine distance (operator class must match the query operator)
+CREATE INDEX articles_embedding_hnsw
+  ON articles USING hnsw (embedding vector_cosine_ops);
+
+CREATE INDEX articles_tenant_idx ON articles (tenant_id);</code></pre>
+<p class="s-desc text-black-56">Two documented details are easy to miss: the operator class (<code>vector_cosine_ops</code>) must match the operator used in <code>ORDER BY</code> (<code>&lt;=&gt;</code>), otherwise the index is not used; and the index type cannot be switched in place later, so test before you load production data.</p>
+<p class="s-desc text-black-56">Now the Node.js side, using <code>pg</code> and the OpenAI SDK:</p>
+<pre><code class="language-bash">npm install pg openai</code></pre>
+<pre><code class="language-js">// search.mjs: insert and query with pgvector (example, add validation and pooling config for production)
+import pg from "pg";
+import OpenAI from "openai";
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const openai = new OpenAI();
+const EMBED_MODEL = "text-embedding-3-small"; // 1536 dimensions by default
+
+async function embed(text) {
+  const res = await openai.embeddings.create({ model: EMBED_MODEL, input: text });
+  return JSON.stringify(res.data[0].embedding); // pgvector accepts '[0.1,0.2,...]'
+}
+
+export async function addArticle(tenantId, title, body) {
+  const vector = await embed(`${title}\n\n${body}`);
+  await pool.query(
+    "INSERT INTO articles (tenant_id, title, body, embedding) VALUES ($1, $2, $3, $4::vector)",
+    [tenantId, title, body, vector],
+  );
+}
+
+export async function search(tenantId, query, limit = 5) {
+  const vector = await embed(query);
+  const { rows } = await pool.query(
+    `SELECT id, title, 1 - (embedding &lt;=&gt; $2::vector) AS similarity
+       FROM articles
+      WHERE tenant_id = $1
+      ORDER BY embedding &lt;=&gt; $2::vector
+      LIMIT $3`,
+    [tenantId, vector, limit],
+  );
+  return rows;
+}
+
+await addArticle(1, "Budget airfare to Goa, India", "Tips for finding low-cost flights to Goa during the monsoon.");
+console.log(await search(1, "cheap flights to Goa"));
+await pool.end();</code></pre>
+<p class="s-desc text-black-56">Example output (similarity values will differ):</p>
+<pre><code class="language-text">[ { id: '1', title: 'Budget airfare to Goa, India', similarity: 0.71 } ]</code></pre>
+<p class="s-desc text-black-56">Note <code>1 - (embedding &lt;=&gt; $2)</code>: pgvector's <code>&lt;=&gt;</code> returns <em>distance</em>, so <code>1 - distance</code> gives a cosine similarity for display. Ordering by the raw distance expression is what lets the index be used.</p>
+<p class="s-desc text-black-56">To tune recall at query time, pgvector exposes <code>hnsw.ef_search</code> (default 40 in the documentation I checked):</p>
+<pre><code class="language-sql">SET hnsw.ef_search = 100;  -- higher = better recall, slower queries</code></pre>
+<p class="s-desc text-black-56">Filtering deserves care. With an approximate index, a restrictive <code>WHERE</code> clause can leave fewer rows than <code>LIMIT</code>, because the index returns a candidate set that is then filtered. Newer pgvector versions add iterative index scans to address this; check the <a href="https://github.com/pgvector/pgvector" class="link" target="_blank" rel="noopener">pgvector README</a> for your installed version, and verify with <code>EXPLAIN ANALYZE</code>. Our chapter on <a href="/learn/backend-master/postgresql-indexes-explain-analyze-query-performance" class="link">PostgreSQL indexes and EXPLAIN ANALYZE</a> shows how.</p>
+<p class="s-desc text-black-56">Also check dimension limits. At the time of writing, the pgvector README documents limits on how many dimensions can be indexed for the <code>vector</code> type (and a higher limit for <code>halfvec</code>). If you use a 3072-dimension model, check those limits or request shorter vectors through the <code>dimensions</code> parameter.</p>
+<h2 id="choosing-a-vector-database" class="s-title letter-space--2 text-black-72">Choosing a vector database</h2>
+<table><thead><tr><th>Option</th><th>Strengths</th><th>Trade-offs</th><th>Good fit</th></tr></thead><tbody><tr><td>In-memory array</td><td>Zero setup, easy to reason about</td><td>Lost on restart, no scaling</td><td>Prototypes, tests, tiny corpora</td></tr><tr><td>Postgres + pgvector</td><td>One system, transactions, SQL filters, familiar ops</td><td>Scaling and tuning are on you; very large indexes need care</td><td>Most apps already on Postgres, up to millions of vectors</td></tr><tr><td>Dedicated vector database (managed or self-hosted)</td><td>Built for scale, advanced filtering, managed operations</td><td>Another service, data sync, vendor-specific APIs and cost</td><td>Very large or high-throughput workloads</td></tr><tr><td>Search engine with vector support</td><td>Hybrid keyword plus vector in one query</td><td>Operational weight of a search cluster</td><td>Products where keyword relevance matters as much as semantics</td></tr></tbody></table>
+<p class="s-desc text-black-56">I deliberately give no throughput numbers here. Benchmarks depend on dimensions, recall target, filters and hardware, so run one on your data before deciding. A useful default: start with what you already operate, and move only when you can name the limit you hit.</p>
+<h2 id="vector-search-in-real-applications" class="s-title letter-space--2 text-black-72">Vector search in real applications</h2>
+<p class="s-desc text-black-56">A hypothetical example: a B2B SaaS product with per-customer knowledge bases. Each chunk row carries <code>tenant_id</code>, <code>source_url</code>, <code>updated_at</code> and the embedding.</p>
+<ul><li><strong>Isolation.</strong> Always filter by tenant in SQL. Do not retrieve globally and filter in application code.</li><li><strong>Freshness.</strong> When a document changes, delete its old chunks and insert new ones in one transaction; stale vectors silently produce stale answers.</li><li><strong>Model changes.</strong> Store the embedding model name next to each vector. Changing models means re-embedding everything into a new column or table, then switching over.</li><li><strong>Hybrid search.</strong> Keep a keyword path (Postgres full-text search, see <a href="/learn/backend-master/full-text-search-time-series-olap-object-storage" class="link">full-text search chapter</a>) for exact terms such as SKUs and error codes, and merge the two result lists. The next article, <a href="/blog/how-to-build-an-ai-powered-search-system" class="link">How to Build an AI-Powered Search System</a>, does exactly that.</li><li><strong>Operations.</strong> Index builds take time and memory; plan them like any large migration.</li></ul>
+<h2 id="common-mistakes" class="s-title letter-space--2 text-black-72">Common mistakes</h2>
+<ol><li><strong>Mixing embedding models</strong> between documents and queries, which makes distances meaningless.</li><li><strong>Mismatched operator and index.</strong> Querying with <code>&lt;-&gt;</code> against a cosine-ops index silently falls back to a sequential scan.</li><li><strong>Dimension mismatch.</strong> The column is <code>vector(1536)</code> but the model returned 3072 values, so inserts fail.</li><li><strong>Building an IVF index on an empty table.</strong> Centroids come from existing data; load data first.</li><li><strong>Assuming ANN is exact.</strong> Measure recall against exact search and tune parameters.</li><li><strong>Filtering after retrieval in application code.</strong> This leaks data across tenants and returns too few results.</li><li><strong>Embedding huge documents as one vector.</strong> One vector for a 40-page file blurs everything; chunk it.</li><li><strong>Not storing metadata.</strong> Without source and version fields you cannot cite, filter or re-index.</li><li><strong>Replacing keyword search entirely.</strong> Pure vector search is weak on rare exact tokens.</li></ol>
+<h2 id="best-practices" class="s-title letter-space--2 text-black-72">Best practices</h2>
+<ul><li>Normalise how you prepare text (strip boilerplate, keep titles with their content) before embedding.</li><li>Use the smallest embedding dimension that meets your quality target.</li><li>Keep metadata and embeddings in the same row or transaction.</li><li>Evaluate with a labelled set of queries and track recall and relevance, not just latency.</li><li>Use hybrid retrieval where exact matches matter.</li><li>Run <code>EXPLAIN ANALYZE</code> to confirm the vector index is actually being used.</li></ul>
+<h2 id="conclusion" class="s-title letter-space--2 text-black-72">Conclusion</h2>
+<p class="s-desc text-black-56">A vector database is a nearest-neighbour search engine for embeddings. The concepts that matter are few: embeddings encode meaning, distance functions define "similar", and ANN indexes such as HNSW and IVF trade a little recall for a lot of speed. Everything else (metadata, tenancy, freshness, hybrid search) is ordinary database engineering.</p>
+<p class="s-desc text-black-56">If you run Postgres, try pgvector on a table of your own documents and check results with <code>EXPLAIN ANALYZE</code>. Then continue with <a href="/blog/how-to-build-an-ai-powered-search-system" class="link">How to Build an AI-Powered Search System</a> or read how <a href="/blog/what-is-rag-in-ai-complete-guide-architecture" class="link">RAG architecture</a> puts vector search to work.</p>
+<h2 id="references" class="s-title letter-space--2 text-black-72">References</h2>
+<ul><li><a href="https://github.com/pgvector/pgvector" class="link" target="_blank" rel="noopener">pgvector on GitHub (README: operators, HNSW, IVFFlat, limits)</a></li><li><a href="https://developers.openai.com/api/docs/guides/embeddings" class="link" target="_blank" rel="noopener">OpenAI: Embeddings guide</a></li><li><a href="https://arxiv.org/abs/1603.09320" class="link" target="_blank" rel="noopener">Efficient and robust approximate nearest neighbor search using HNSW graphs (Malkov &amp; Yashunin)</a></li><li><a href="https://www.postgresql.org/docs/current/indexes.html" class="link" target="_blank" rel="noopener">PostgreSQL documentation: Indexes</a></li><li><a href="https://node-postgres.com/" class="link" target="_blank" rel="noopener">node-postgres documentation</a></li></ul>
+                                    <div class="blockquote-wrap"><img loading="lazy" width="40" height="40" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><blockquote class="quote-text font-3 fw-normal text-white-72 h5 mb-0">Written by Shivam Thakur, a Software Engineer focused on web applications, SaaS platforms and modern software products. More at <a href="/" class="link">shivamthakur.me</a>.</blockquote></div>
+                                </div>
+
+                                <div class="br-line"></div>
+
+                                <div class="entry-footer">
+                                    <div class="tags-links">
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Vector Databases</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Embeddings</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">pgvector</span>
+                                        <span class="tag-item text-body-3 fw-medium text-black-72">Semantic Search</span>
+                                    </div>
+                                    <div class="social-links">
+                                        <a href="https://twitter.com/intent/tweet?url=https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works" target="_blank" rel="noopener" aria-label="Share on X"><i class="icon icon-x"></i></a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shivamthakur.me/blog/vector-databases-explained-how-ai-search-works" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="icon icon-linkin"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <section class="section-service flat-spacing" id="frequently-asked-questions" aria-label="Frequently asked questions">
+                                <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div mb-0"><i class="icon icon-service"></i> FAQ</div>
+                                <div class="" id="accordion-faq">
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-1" role="button" data-bs-toggle="collapse" aria-controls="faq-1" aria-expanded="true">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is a vector database in simple terms?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-1" class="collapse show" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">It is a database optimised to store embeddings and find the ones closest to a query embedding. That lets you search by meaning instead of exact keywords.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-2" role="button" data-bs-toggle="collapse" aria-controls="faq-2" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is a vector database the same as a regular database?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-2" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">No, but the line is blurring. A vector database specialises in nearest-neighbour search over vectors. Regular databases such as PostgreSQL can offer the same capability through extensions like pgvector, alongside conventional tables and SQL.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-3" role="button" data-bs-toggle="collapse" aria-controls="faq-3" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Do I need a vector database for RAG?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-3" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Not always. A small knowledge base can use in-memory search or Postgres with pgvector. A dedicated vector database makes sense when scale, filtering or latency outgrow that.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-4" role="button" data-bs-toggle="collapse" aria-controls="faq-4" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">What is the difference between HNSW and IVF?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-4" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">HNSW is a graph-based index that typically offers high recall and fast queries at the cost of more memory and slower builds. IVF partitions vectors into clusters and scans only a few of them, which builds faster and uses less memory but needs tuning and representative data at build time.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-5" role="button" data-bs-toggle="collapse" aria-controls="faq-5" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Which distance metric should I use?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-5" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Use the one your embedding model recommends. For most text embedding models that is cosine similarity, and for normalised vectors inner product ranks identically.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-6" role="button" data-bs-toggle="collapse" aria-controls="faq-6" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">How many dimensions should embeddings have?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-6" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">More dimensions can capture more nuance but cost more storage and time. Some models let you request shorter vectors; test retrieval quality on your own data to find the smallest acceptable size.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-7" role="button" data-bs-toggle="collapse" aria-controls="faq-7" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Can I combine vector search with keyword search?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-7" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">Yes, and it is often the best approach. Run both searches and merge the results, for example with reciprocal rank fusion, so semantic matches and exact-term matches are both found.</p></div></div>
+                                    </div>
+                                    <div class="br-line scrolling-effect effectBottom"></div>
+                                    <div class="service-accordion_item scrolling-effect effectBottom" role="presentation">
+                                        <div class="accordion-action" data-bs-target="#faq-8" role="button" data-bs-toggle="collapse" aria-controls="faq-8" aria-expanded="false">
+                                            <h2 class="text letter-space--2 text-black-72 h4">Is pgvector good enough for production?</h2>
+                                            <div class="ic-wrap"><span class="ic-accordion-custom"></span></div>
+                                        </div>
+                                        <div id="faq-8" class="collapse" data-bs-parent="#accordion-faq"><div class="accordion-content"><p class="service-desc text-black-56">For many applications, yes, particularly when you already use Postgres. Validate recall, latency and index build time on your own data, and keep an eye on index size and memory as the dataset grows.</p></div></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="section-contact flat-spacing spacing-tight">
+                                <div class="build-grid">
+                                    <!-- Intro + quick form -->
+                                    <div class="build-col-main">
+                                    <div class="sect-tag text-caption fw-medium effectFade fadeUp no-div"><i class="icon icon-send"></i> Let&rsquo;s build</div>
+                                    <h2 class="s-title letter-space--2 split-text effect-blur-fade h4">Choosing a vector store <br class="d-none d-lg-block">for your product?</h2>
+                                    <form class="form-contact build-form effectFade fadeUp no-div" id="buildform"
+                                        action="https://formspree.io/f/your-form-id" method="post" novalidate="novalidate">
+                                        <div class="form-content">
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="name" id="build-name" placeholder="Your Name *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="email" name="email" id="build-email" placeholder="Email Address *" required>
+                                            </fieldset>
+                                            <fieldset class="field-ip">
+                                                <input type="text" name="message" id="build-message" placeholder="What are you building?">
+                                            </fieldset>
+                                        </div>
+                                        <div class="form-action">
+                                            <button type="submit" class="tf-btn-action">
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                                <span class="text text-body-3 letter-space--05 fw-medium">Send Message</span>
+                                                <span class="ic-wrap"><i class="icon icon-arrow-right-top"></i></span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    </div>
+
+                                    <!-- Dark contact card -->
+                                    <aside class="build-card effectFade fadeUp no-div">
+                                        <div class="build-card-head">
+                                            <p class="text-caption fw-medium build-card-tag">Get in touch</p>
+                                            <h5 class="build-card-title">Full Stack Developer</h5>
+                                        </div>
+
+                                        <ul class="build-card-list">
+                                            <li>
+                                                <span class="text-caption build-card-label">Email</span>
+                                                <a href="mailto:shivam.it1311@gmail.com" class="text-body-3 link">shivam.it1311@gmail.com</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">WhatsApp</span>
+                                                <a href="https://wa.me/918958394972" target="_blank" rel="noopener" class="text-body-3 link">+91 89583 94972</a>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Location</span>
+                                                <span class="text-body-3">Agra, Uttar Pradesh, India</span>
+                                            </li>
+                                            <li>
+                                                <span class="text-caption build-card-label">Availability</span>
+                                                <span class="text-body-3">Open to freelance &amp; full-time</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="build-card-social">
+                                            <span class="text-caption build-card-label">Follow</span>
+                                            <ul class="build-social-list">
+                                                <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+                                                </a></li>
+                                                <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg>
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                                </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer id="footer" class="tf-footer flat-spacing spacing-tight">
+            <div class="br-line"></div>
+            <div class="foot-dark">
+                <div class="foot-top">
+                    <a href="/" class="f-logo-link" aria-label="Shivam Thakur home">
+                        <img loading="lazy" width="30" height="30" src="../assets/images/logo/logo-s-w.svg" alt="Shivam Thakur logo"><span class="f-logo-name" aria-hidden="true">Shivam Thakur</span></a>
+                    <ul class="build-social-list foot-socials">
+                        <li><a href="https://github.com/ShivamThakurXcode/" target="_blank" rel="noopener" aria-label="GitHub profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504c.5.092.682-.217.682-.483c0-.237-.008-.868-.013-1.703c-2.782.605-3.369-1.343-3.369-1.343c-.454-1.158-1.11-1.466-1.11-1.466c-.908-.62.069-.608.069-.608c1.003.07 1.531 1.032 1.531 1.032c.892 1.53 2.341 1.088 2.91.832c.092-.647.35-1.088.636-1.338c-2.22-.253-4.555-1.113-4.555-4.951c0-1.093.39-1.988 1.029-2.688c-.103-.253-.446-1.272.098-2.65c0 0 .84-.27 2.75 1.026A9.6 9.6 0 0 1 12 6.844c.85.004 1.705.115 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027c.546 1.379.203 2.398.1 2.651c.64.7 1.028 1.595 1.028 2.688c0 3.848-2.339 4.695-4.566 4.943c.359.309.678.919.678 1.852c0 1.336-.012 2.415-.012 2.743c0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2"/></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/shivam-thakur-9b1a54311/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .92.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg></a></li>
+                        <li><a href="https://www.instagram.com/shivamthakur.dev" target="_blank" rel="noopener" aria-label="Instagram profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"/></svg></a></li>
+                    </ul>
+                    <div class="foot-cta">
+                        <a href="../contact" class="foot-btn foot-btn-outline">Hire me <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                        <a href="https://wa.me/918958394972" class="foot-btn foot-btn-wa" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="foot-divider foot-divider-top"></div>
+
+                <div class="foot-main">
+                    <nav class="foot-col" aria-label="Services">
+                        <span class="foot-col-title text-caption fw-medium">Services</span>
+                        <ul class="foot-list">
+                            <li><a href="../services/web-development" class="text-body-3">Full-Stack Web Apps</a></li>
+                            <li><a href="../services/saas-product-development" class="text-body-3">SaaS Product Development</a></li>
+                            <li><a href="../services/ai-integration" class="text-body-3">AI Integration</a></li>
+                            <li><a href="../services/mobile-app-development" class="text-body-3">Mobile App Development</a></li>
+                            <li><a href="../services/api-integrations" class="text-body-3">APIs &amp; Integrations</a></li>
+                            <li><a href="../services/crm-erp-development" class="text-body-3">Business Software</a></li>
+                            <li><a href="../services/ecommerce-development" class="text-body-3">E-commerce Development</a></li>
+                            <li><a href="../services/cloud-devops-services" class="text-body-3">Cloud, DevOps &amp; Care</a></li>
+                            <li><a href="../services" class="text-body-3">View all services</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Case studies">
+                        <span class="foot-col-title text-caption fw-medium">Case Studies</span>
+                        <ul class="foot-list">
+                            <li><a href="../case-studies/mydigisense-digital-presence-marketplace-platform" class="text-body-3">MyDigiSense</a></li>
+                            <li><a href="../case-studies/prodigichat-whatsapp-marketing-automation-platform" class="text-body-3">ProDigiChat</a></li>
+                            <li><a href="../case-studies/digicrm-invoice-payment-management-crm" class="text-body-3">DigiCRM</a></li>
+                            <li><a href="../case-studies/mailmaster-bulk-email-marketing-platform" class="text-body-3">MailMaster</a></li>
+                            <li><a href="../case-studies/idmats-digital-marketing-technical-skills-institute" class="text-body-3">IDMATS</a></li>
+                            <li><a href="../case-studies/digiconn-unite-digital-marketing-agency-website" class="text-body-3">DigiConn Unite</a></li>
+                            <li><a href="../case-studies/flayermarketing-digital-marketing-agency-website" class="text-body-3">FlayerMarketing</a></li>
+                            <li><a href="../case-studies" class="text-body-3">All case studies</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Learn">
+                        <span class="foot-col-title text-caption fw-medium">Learn</span>
+                        <ul class="foot-list">
+                            <li><a href="../learn/dsa-master" class="text-body-3">DSA Master (all chapters)</a></li>
+                            <li><a href="../learn/dsa-master/big-o-notation-time-complexity" class="text-body-3">Big-O &amp; Time Complexity</a></li>
+                            <li><a href="../learn/dsa-master/recursion-in-javascript" class="text-body-3">Recursion in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/hashing-hash-table-javascript" class="text-body-3">Hash Tables in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/graph-bfs-dfs-javascript" class="text-body-3">Graphs in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/sorting-algorithms-javascript" class="text-body-3">Sorting Algorithms in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dynamic-programming-1d" class="text-body-3">Dynamic Programming in JavaScript</a></li>
+                            <li><a href="../learn/dsa-master/dsa-interview-preparation-roadmap" class="text-body-3">DSA Interview Prep Roadmap</a></li>
+                        </ul>
+                    </nav>
+
+                    <nav class="foot-col" aria-label="Company">
+                        <span class="foot-col-title text-caption fw-medium">Company</span>
+                        <ul class="foot-list">
+                            <li><a href="/#about" class="text-body-3">About</a></li>
+                            <li><a href="../services" class="text-body-3">Services</a></li>
+                            <li><a href="../case-studies" class="text-body-3">Case Studies</a></li>
+                            <li><a href="../blog" class="text-body-3">Blog</a></li>
+                            <li><a href="../learn" class="text-body-3">Learn</a></li>
+                            <li><a href="../contact" class="text-body-3">Contact</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="foot-col">
+                        <span class="foot-col-title text-caption fw-medium">Contact</span>
+                        <ul class="foot-contact-list">
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4.7l-8 5.334L4 8.7V6.297l8 5.333l8-5.333z"/></svg><a href="mailto:shivam.it1311@gmail.com" class="text-body-3">shivam.it1311@gmail.com</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24a11.4 11.4 0 0 0 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><a href="tel:+918958394972" class="text-body-3">+91 89583 94972</a></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9A2.5 2.5 0 0 1 12 11.5"/></svg><span class="text-body-3">Agra, Uttar Pradesh, India</span></li>
+                            <li class="foot-contact-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m1 5v5.41l3.29 3.3l-1.41 1.41L11 13V7z"/></svg><span class="text-body-3">Replies within 24 hours</span></li>
+                        </ul>
+                        <div class="foot-badge">
+                            <span class="foot-status-dot" aria-hidden="true"></span>
+                            <span><span class="foot-badge-cap text-caption">Availability</span><strong class="text-body-3">Open to freelance &amp; full-time</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="foot-divider"></div>
+
+                <div class="foot-bottom">
+                    <p class="text-nocopy text-caption">&copy; 2026 Shivam Thakur &middot; Full Stack Developer</p>
+                    <p class="foot-bottom-mid text-caption">Based in Agra, India &middot; working worldwide</p>
+                    <div class="foot-meta">
+                        <a href="/sitemap.xml" class="text-caption">Sitemap</a>
+                        <a href="#" class="text-caption go-top">Back to top</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- /Footer -->
+    </main>
+
+    <script defer src="../assets/js/jquery.min.js"></script>
+    <script defer src="../assets/js/bootstrap.min.js"></script>
+    <script defer src="../assets/js/jquery.nice-select.min.js"></script>
+    <script defer src="../assets/js/jquery-validate.js"></script>
+    <script defer src="../assets/js/swiper-bundle.min.js"></script>
+    <script defer src="../assets/js/carousel.js"></script>
+    <script defer src="../assets/js/infinityslide.js"></script>
+    <script defer src="../assets/js/ScrollSmooth.js"></script>
+    <script defer src="../assets/js/gsap.min.js"></script>
+    <script defer src="../assets/js/SplitText.min.js"></script>
+    <script defer src="../assets/js/ScrollTrigger.min.js"></script>
+    <script defer src="../assets/js/ScrollToPlugin.min.js"></script>
+    <script defer src="../assets/js/gsapAnimation.js"></script>
+    <script defer src="../assets/js/countto.js"></script>
+    <script defer src="../assets/js/animation-change-text.js"></script>
+    <script defer src="../assets/js/main.js"></script>
+    <script defer src="../assets/js/highlight.min.js"></script>
+    <script>document.addEventListener("DOMContentLoaded", function () { hljs.highlightAll(); });</script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav d-lg-none">
+        <ul class="nav-list">
+            <li class="nav-item"><a href="/#home" class="item-link"><i class="icon icon-home"></i><span class="tool-tip">Home</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="/#about" class="item-link"><i class="icon icon-user-circle"></i><span class="tool-tip">About</span></a></li>
+            <li class="nav-item"><a href="../case-studies" class="item-link"><i class="icon icon-tech-stack"></i><span class="tool-tip">Cases</span></a></li>
+            <li class="nav-item"><a href="../services" class="item-link"><i class="icon icon-service"></i><span class="tool-tip">Services</span></a></li>
+            <li class="nav-item"><a href="../blog" class="item-link active"><i class="icon icon-quote"></i><span class="tool-tip">Blog</span></a></li><li class="nav-item"><a href="../learn" class="item-link"><i class="icon icon-edu"></i><span class="tool-tip">Learn</span></a></li>
+            <li class="br-line"></li>
+            <li class="nav-item"><a href="../contact" class="item-link"><i class="icon icon-send"></i><span class="tool-tip">Contact</span></a></li>
+        </ul>
+    </div>
+    <!-- /Mobile Bottom Navigation Bar -->
+    <!-- Floating Contact Buttons -->
+    <div class="float-contact">
+        <a href="#" class="float-btn float-top go-top" aria-label="Back to top"><i class="icon icon-arrow-top" aria-hidden="true"></i></a>
+        <a href="https://wa.me/918958394972" class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        </a>
+        <a href="tel:+918958394972" class="float-btn float-call" aria-label="Call us">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.53 15.53 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></svg>
+        </a>
+    </div>
+    <!-- /Floating Contact Buttons -->
+    <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    </script>
+</body>
+
+</html>
