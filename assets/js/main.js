@@ -412,32 +412,31 @@
                         str = $form.serialize(),
                         loading = $("<div />", { class: "loading" });
 
+                    const notify = function (ok, text) {
+                        $form.find(".flat-alert").remove();
+                        $form.prepend(
+                            $("<div />", { class: "flat-alert " + (ok ? "msg-success" : "msg-error"), text: text })
+                                .append($('<a class="close" href="#"><i class="icon icon-close2"></i></a>'))
+                        );
+                    };
+
                     $.ajax({
                         type: "POST",
                         url: $form.attr("action"),
                         data: str,
+                        dataType: "json", // Formspree answers JSON; non-2xx lands in error
                         beforeSend: function () {
                             $form.find(".send-wrap").append(loading);
                         },
-                        success: function (msg) {
-                            var result, cls;
-                            if (msg === "Success") {
-                                result = "Email Sent Successfully. Thank you, Your application is accepted - we will contact you shortly";
-                                cls = "msg-success";
-                            } else {
-                                result = "Error sending email.";
-                                cls = "msg-error";
-                            }
-                            $form.prepend(
-                                $("<div />", {
-                                    class: "flat-alert " + cls,
-                                    text: result,
-                                }).append($('<a class="close" href="#"><i class="icon icon-close2"></i></a>'))
-                            );
-
+                        success: function () {
+                            notify(true, "Message sent. Thank you, I will get back to you shortly.");
                             $form.find(":input").not(".submit").val("");
                         },
-                        complete: function (xhr, status, error_thrown) {
+                        error: function () {
+                            // keep what the visitor typed so they can retry
+                            notify(false, "Could not send your message. Please email shivam.it1311@gmail.com instead.");
+                        },
+                        complete: function () {
                             $form.find(".loading").remove();
                         },
                     });
