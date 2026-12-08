@@ -501,3 +501,30 @@
         handleOpenNav();
     });
 })(jQuery);
+
+/* WebMCP: expose site tools to in-browser agents (executed by /mcp) */
+(function () {
+    const mc = document.modelContext || navigator.modelContext;
+    if (!mc || !mc.registerTool) return;
+
+    [
+        ["search_site", "Search shivamthakur.me articles, courses, case studies, services and contact pages.", "query", "Words to search for"],
+        ["get_page", "Read a page of shivamthakur.me as Markdown.", "path", "Site path, for example /services"],
+    ].forEach(([name, description, param, hint]) => {
+        mc.registerTool({
+            name,
+            description,
+            inputSchema: { type: "object", properties: { [param]: { type: "string", description: hint } }, required: [param] },
+            annotations: { readOnlyHint: true },
+            execute: async (args) => {
+                const res = await fetch("/mcp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+                });
+                const data = await res.json();
+                return data.result ? data.result.content[0].text : data.error.message;
+            },
+        });
+    });
+})();
